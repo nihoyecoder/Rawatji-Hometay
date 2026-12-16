@@ -185,7 +185,7 @@ export function createModal({ root, tour, frame, isCompact, onClose }) {
     src = closeupOf(tour, scene, h, 'closeup');
     img.src = src.url;
     eyebrow.textContent = scene.title;
-    title.textContent = h.label;
+    title.textContent = h.title || h.label;
     text.textContent = h.text || '';
     count.textContent = `${index + 1} / ${list.length}`;
     const many = list.length > 1;

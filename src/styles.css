@@ -36,10 +36,6 @@
   --bottom: calc(73 * var(--u));
 
   /* hotspot geometry (JS reads these) */
-  --card-w: calc(266 * var(--u));
-  --card-h: calc(111 * var(--u));
-  --thumb-w: calc(112 * var(--u));
-  --thumb-h: calc(87 * var(--u));
   --dot: calc(12 * var(--u));
   --nav-w: calc(242 * var(--u));
   --nav-h: calc(62 * var(--u));
@@ -289,9 +285,10 @@ svg { display: block; }
   padding: calc(15 * var(--u)) calc(16.5 * var(--u)) calc(15 * var(--u)) calc(15 * var(--u));
   border-radius: 999px;
 }
-.pill--scene { max-width: calc(300 * var(--u)); padding: 0 calc(20.5 * var(--u)); }
+.pill--scene { max-width: calc(380 * var(--u)); padding: 0 calc(20.5 * var(--u)); }
 .pill--hide { padding: 0 calc(22.5 * var(--u)) 0 calc(24 * var(--u)); }
-.pill--icon-m { display: none; }
+.topbar__actions { display: contents; } /* a plain row of pills on desktop, a capsule on phones */
+.pill--details { display: none; }
 
 /* scene menu */
 .menu {
@@ -569,51 +566,25 @@ svg { display: block; }
   top: 0;
   display: flex;
   align-items: center;
-  width: var(--card-w);
-  height: var(--card-h);
-  padding: 0 calc(16 * var(--u)) 0 calc(13 * var(--u));
-  gap: calc(14 * var(--u));
-  border-radius: calc(8 * var(--u));
-  font-size: calc(18.5 * var(--u));
-  line-height: calc(26.5 * var(--u));
+  height: calc(34 * var(--u));
+  padding: 0 calc(14 * var(--u));
+  border-radius: 999px;
+  font-size: calc(14.5 * var(--u));
+  line-height: 1;
   font-weight: 500;
-  text-align: left;
+  white-space: nowrap;
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
   pointer-events: auto;
   transition: transform 0.25s var(--ease), opacity 0.3s var(--ease), box-shadow 0.25s ease;
   background:
     linear-gradient(180deg, rgb(255 255 255 / 0.2) 0%, rgb(255 255 255 / 0.05) 50%, rgb(0 0 0 / 0.1) 100%),
+    rgb(40 40 40 / 0.4);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.2) 0%, rgb(255 255 255 / 0.05) 50%, rgb(0 0 0 / 0.1) 100%),
     color-mix(in srgb, var(--tint) 40%, transparent);
 }
-.hs__card:hover { box-shadow: 0 14px 36px rgb(0 0 0 / 0.28); }
-.hs__card--thumb-right { flex-direction: row-reverse; padding: 0 calc(16.5 * var(--u)) 0 calc(14 * var(--u)); gap: calc(16 * var(--u)); text-align: right; }
-.hs__card--thumb-right .hs__label { margin-left: auto; }
-.hs__thumb {
-  position: relative;
-  flex: none;
-  width: var(--thumb-w);
-  height: var(--thumb-h);
-  overflow: hidden;
-  border-radius: calc(2 * var(--u));
-  background: rgb(255 255 255 / 0.1);
-}
-.hs__thumb img {
-  position: absolute;
-  left: 0;
-  top: 0;
-  max-width: none;
-  transform-origin: 0 0;
-}
-.hs__label { display: block; min-width: 0; }
-.hs__card--pill {
-  width: auto;
-  height: calc(42 * var(--u));
-  padding: 0 calc(18 * var(--u));
-  border-radius: 999px;
-  font-size: calc(16 * var(--u));
-  line-height: 1;
-  white-space: nowrap;
-}
+.hs__card:hover { box-shadow: 0 10px 26px rgb(0 0 0 / 0.26); }
+.hs__label { display: block; }
 .hs.is-collapsed .hs__card,
 .hs.is-collapsed .hs__line { opacity: 0; pointer-events: none; }
 .hs.is-collapsed .hs__card { transform: scale(0.96); }
@@ -664,21 +635,81 @@ svg { display: block; }
   left: 0;
   top: calc(var(--nav-h) * var(--k, 1) / 2 + 10 * var(--u));
   transform: translate(-50%, calc(-4 * var(--u)));
-  padding: calc(7 * var(--u)) calc(14 * var(--u));
+  padding: calc(5 * var(--u)) calc(11 * var(--u));
   border-radius: 999px;
-  font-size: calc(14 * var(--u));
+  font-size: calc(13 * var(--u));
   line-height: 1.2;
   font-weight: 500;
   white-space: nowrap;
+  pointer-events: none;
+  transition: box-shadow 0.25s ease;
+}
+/* labels always show, so guests can see where each arrow goes */
+.hs--nav .nav__label { transform: translate(-50%, 0); }
+.nav:hover + .nav__label,
+.nav:focus-visible + .nav__label { box-shadow: 0 0 0 calc(1.5 * var(--u)) rgb(255 255 255 / 0.7); }
+
+/* view: a tappable photo card that leads to another view (e.g. "View from bed") */
+.hs--view { z-index: 3; }
+.view {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: calc(11 * var(--u));
+  min-height: 44px;
+  height: calc(58 * var(--u));
+  padding: calc(6 * var(--u)) calc(14 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u));
+  border-radius: calc(14 * var(--u));
+  font-size: calc(15 * var(--u));
+  line-height: 1.15;
+  font-weight: 600;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.25);
+  transition: transform 0.2s var(--ease), box-shadow 0.25s ease;
+}
+.view::after {
+  /* pulsing ring on first appearance, so it reads as a button */
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid rgb(255 255 255 / 0.9);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.25s ease, transform 0.25s var(--ease);
+  animation: view-ring 1.8s ease-out 0.6s 3;
 }
-.nav:hover + .nav__label,
-.nav:focus-visible + .nav__label,
-.hs--nav.show-label .nav__label {
-  opacity: 1;
-  transform: translate(-50%, 0);
+@keyframes view-ring {
+  0% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.18); }
+}
+.view:hover,
+.view:focus-visible { transform: translate(-50%, -50%) scale(1.04); box-shadow: 0 0 0 calc(2 * var(--u)) #fff, 0 14px 34px rgb(0 0 0 / 0.3); outline: none; }
+.view:active { transform: translate(-50%, -50%) scale(0.96); box-shadow: 0 0 0 calc(2 * var(--u)) #fff, 0 4px 12px rgb(0 0 0 / 0.3); }
+.view__thumb {
+  position: relative;
+  flex: none;
+  width: calc(64 * var(--u));
+  height: 100%;
+  overflow: hidden;
+  border-radius: calc(9 * var(--u));
+  background: rgb(255 255 255 / 0.12) center / cover no-repeat;
+}
+.view__thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.view__go {
+  flex: none;
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* ---------- Hint ---------- */
@@ -881,10 +912,6 @@ svg { display: block; }
     --side: 16px;
     --top: calc(14px + env(safe-area-inset-top));
     --bottom: calc(22px + env(safe-area-inset-bottom));
-    --card-w: 210px;
-    --card-h: 89px;
-    --thumb-w: 81px;
-    --thumb-h: 66px;
     --dot: 10px;
     --nav-w: 112px;
     --nav-h: 30px;
@@ -917,11 +944,15 @@ svg { display: block; }
   }
   .topbar > * { pointer-events: auto; }
   .pill--scene {
-    height: 42px;
-    max-width: calc(100% - 170px);
-    padding: 0 16px 0 18px;
-    gap: 12px;
-    font-size: 18px;
+    flex: 0 1 auto;
+    min-width: 0;
+    height: auto;
+    min-height: 42px;
+    max-width: none;
+    padding: 5px 14px 5px 16px;
+    gap: 10px;
+    font-size: 15.5px;
+    line-height: 1.2;
     color: #fff;
     text-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
     border: var(--bw) solid var(--line);
@@ -933,51 +964,59 @@ svg { display: block; }
   }
   .pill--scene:hover { background-color: transparent; }
   .pill--scene .pill__chev { width: 12px; height: 8px; }
-  .pill--icon-m,
-  .pill--hide {
-    display: inline-flex;
-    width: 52px;
-    height: 26px;
-    padding: 0;
-    gap: 0;
+  /* long room names wrap to two lines instead of being cut off */
+  .pill--scene .pill__text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    text-align: left;
   }
-  .pill--icon-m { margin-left: auto; }
-  .pill--hide .pill__text { display: none; }
-  .pill--icon-m .pill__chev { width: 11px; height: 7px; stroke-width: 1.6; }
-  .pill--hide .pill__eye { width: 15px; height: 10px; stroke-width: 1.8; }
-  /* the glass capsule that holds the two small pills */
-  .topbar::after {
-    content: '';
-    position: absolute;
-    right: 0;
-    top: 0;
-    width: 150px;
-    height: 42px;
+  /* Details / Hide UI: two small labelled pills in one glass capsule */
+  .topbar__actions {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    margin-left: 8px;
+    padding: 6px;
     border-radius: 999px;
     border: var(--bw) solid var(--line);
+    background:
+      linear-gradient(168deg, rgb(255 255 255 / 0.2) 0%, rgb(255 255 255 / 0.07) 45%, rgb(255 255 255 / 0) 75%),
+      rgb(40 40 40 / 0.36);
     background:
       linear-gradient(168deg, rgb(255 255 255 / 0.2) 0%, rgb(255 255 255 / 0.07) 45%, rgb(255 255 255 / 0) 75%),
       color-mix(in srgb, var(--tint) 36%, transparent);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
     backdrop-filter: blur(18px) saturate(140%);
-    z-index: -1;
-    pointer-events: none;
   }
-  .pill--icon-m { margin-top: 8px; margin-right: 15px; }
-  .pill--hide { margin-top: 8px; margin-right: 15px; }
+  .pill--details,
+  .pill--hide {
+    display: inline-flex;
+    height: 28px;
+    padding: 0 11px;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .pill--hide .pill__eye { display: none; }
+  .pill__info { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; flex: none; }
+  .pill__info-dot { fill: currentColor; stroke: none; }
+  .pill--details[aria-expanded='true'] { background: var(--ink); color: #fff; }
 
   .menu {
     left: var(--side);
     right: var(--side);
-    top: calc(var(--top) + 52px);
+    top: calc(var(--top) + 58px);
     width: auto;
-    max-height: calc(100% - var(--top) - 52px - var(--bottom) - 90px);
+    max-height: calc(100% - var(--top) - 58px - var(--bottom) - 70px);
     transform-origin: top left;
   }
 
   /* info card collapses to the title (shown in the scene pill) */
   .info {
-    top: calc(var(--top) + 52px);
+    top: calc(var(--top) + 58px);
     left: var(--side);
     right: var(--side);
     width: auto;
@@ -989,14 +1028,8 @@ svg { display: block; }
   .info__title { font-size: 22px; line-height: 28px; }
   .info__desc { margin-top: 6px; font-size: 15px; line-height: 22px; }
 
-  .zoom {
-    left: 17px;
-    width: 43px;
-    height: 202px;
-  }
-  .zoom__label { top: 18px; font-size: 13px; line-height: 16px; }
-  .zoom__track { top: 52px; bottom: 16px; }
-  .zoom__knob { width: 14px; height: 14px; }
+  /* phones zoom with pinch or double-tap; the slider would cover the photo */
+  .zoom { display: none; }
 
   .map {
     right: 17px;
@@ -1011,8 +1044,8 @@ svg { display: block; }
   .map__plan path { stroke-width: 1.3; }
 
   .book {
-    left: 68px;
-    right: 159px;
+    left: var(--side);
+    right: var(--side);
     transform: none;
     justify-content: center;
     padding: 0;
@@ -1036,17 +1069,17 @@ svg { display: block; }
   .book .pill--call { width: 40px; padding: 0; }
   .book .pill--call .pill__text { display: none; }
   .pill__icon { width: 18px; height: 18px; }
-  .book__desktop { display: none; }
-  .book__mobile { display: inline; }
+  .book__desktop { display: inline; }
+  .book__mobile { display: none; }
 
   .showui { right: var(--side); height: 40px; font-size: 14px; padding: 0 16px; gap: 8px; }
   .showui .pill__eye { width: 18px; height: 12px; }
 
-  .hs__card { padding: 0 12px 0 10px; gap: 12px; font-size: 15px; line-height: 21px; border-radius: 8px; }
-  .hs__card--thumb-right { padding: 0 12px 0 10px; gap: 12px; }
-  .hs__card--pill { height: 34px; padding: 0 14px; font-size: 14px; }
+  .hs__card { height: 30px; padding: 0 12px; font-size: 13px; }
   .nav__label { font-size: 12px; padding: 5px 10px; top: calc(var(--nav-h) * var(--k, 1) / 2 + 6px); }
-  .hs--nav .nav__label { opacity: 1; transform: translate(-50%, 0); }
+  .view { height: 50px; gap: 9px; padding: 5px 12px 5px 5px; border-radius: 12px; font-size: 14px; }
+  .view__thumb { width: 54px; border-radius: 8px; }
+  .view__go { width: 14px; height: 14px; }
   .nav__disc { box-shadow: inset 0 0 6px rgb(255 255 255 / 0.12); }
 
   .modal { padding: 12px; align-items: end; }
@@ -1072,15 +1105,14 @@ svg { display: block; }
 /* very narrow phones */
 @media (max-width: 360px) {
   .map { width: 116px; height: 74px; }
-  .book { right: 141px; left: 64px; }
-  .book .pill--wa .pill__text { display: none; }
-  .book .pill--wa { width: 40px; padding: 0; }
+  .pill--details, .pill--hide { padding: 0 9px; }
 }
 
 /* landscape phones: keep the bottom row compact */
-@media (max-height: 520px) and (min-width: 561px) {
-  .zoom { height: 150px; }
-  .zoom__track { top: 44px; }
+/* short laptop screens: no dark margins, the tour fills the window */
+@media (min-width: 761px) and (max-height: 700px) and (min-height: 521px) {
+  :root { --frame-m: 0px; --frame-r: 12px; }
+  .frame { width: 100vw; height: 100vh; height: 100dvh; }
 }
 
 @media (prefers-reduced-motion: reduce) {

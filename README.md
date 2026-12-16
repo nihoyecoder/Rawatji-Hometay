@@ -28,7 +28,7 @@ Put the photos in `images/`. The file name without its extension is the photo's 
 - Your originals are never changed. The build writes a compressed WebP copy of each photo (at most 1600 px wide) to `public/photos/`. It also writes `src/data/photos.generated.json`, which holds each photo's size, a blurred placeholder and a glass tint. Both are generated, so they are not committed to git.
 - Show the rooms as they are. Don't add fake views or objects to the photos.
 
-**Photos still missing:** `terrace`, `field-view`, `basic-room-2` and `double-room-bed-view`. Their scenes are already written in `scenes.json` and stay hidden until the photo exists. When you add the photo, the scene appears, and so do the arrows that lead to it (Hall → Terrace, Basic Room → second view, Double Bed Room → bed view).
+**Photos still missing:** `terrace`, `field-view` and `basic-room-2`. Their scenes are kept in `scenes.json` but stay hidden, and nothing links to them yet. When you add a photo, the scene appears in the menu; then add an arrow to it, for example in the Upstairs Hall: `{ "type": "nav", "x": 80, "y": 80, "target": "terrace", "label": "Terrace", "rotate": 35 }`.
 
 ## Editing the tour: `src/data/scenes.json`
 
@@ -36,6 +36,7 @@ Everything the tour shows comes from this one file: texts, hotspots, floor plans
 
 - `property`: name, phone, WhatsApp number and the pre-filled WhatsApp message. In the message, `{scene}` becomes the scene the guest is looking at.
 - `start`: the scene the tour opens on.
+- `features`: switches. The floor-plan mini-map is off for now: set `features.minimap` to `true` to bring the floor plan back.
 - `floors`: one entry per floor. `plan` holds the mini-map drawing as SVG paths in a 240 × 150 box.
 - `scenes`: listed in tour order. The ← / → keys and the scene menu follow this order.
 
@@ -43,6 +44,7 @@ Everything the tour shows comes from this one file: texts, hotspots, floor plans
 |---|---|
 | `id` | Unique name, also used in links: `…/#scene=hall` |
 | `title`, `description` | The card in the top-left corner |
+| `short` | Optional shorter name for the scene button, for long titles (for example `"Basic Room · bed view"`) |
 | `floor` | One of the floor ids |
 | `image` | Photo key from `images/` |
 | `parent` | Optional. Shows the scene indented under its room in the menu (bathrooms, second views). |
@@ -61,20 +63,28 @@ Hotspot positions are percentages of the photo: `x` from the left edge, `y` from
 
 `rotate` is the direction along the floor: 0 = straight ahead, 90 = right, -90 = left, 180 = back. Use a smaller `scale` (for example 0.6) for spots further away.
 
-**Object hotspot** (a dot, a line and a card; opens a close-up):
+**Object hotspot** (a dot, a short line and a small text pill; opens a close-up):
 
 ```json
 {
-  "type": "info", "x": 21, "y": 60, "label": "Fridge",
-  "text": "A full-size fridge for guests to use.",
-  "closeup": { "crop": { "x": 8, "y": 30, "w": 28, "h": 50 } },
-  "cardSide": "right", "cardDy": -100
+  "type": "info", "x": 66, "y": 64, "label": "Bed", "title": "King-size bed",
+  "text": "King-size bed with fresh linen, soft pillows and a warm blanket.",
+  "closeup": { "crop": { "x": 38, "y": 52, "w": 57, "h": 44 } },
+  "cardSide": "right"
 }
 ```
 
-- `closeup.crop` is the part of the photo to show, in % (`x`, `y`, `w`, `h`). To show a separate close-up photo instead, use `"closeup": { "image": "fridge-closeup" }`. A `thumb` field with the same shape can give the card a different thumbnail.
-- `cardSide` (`"left"` or `"right"`), `cardDy` (vertical offset of the card, negative = above the dot) and `cardDx` (gap from the dot) set where the card sits. The tour moves a card by itself if it would cover a panel or another card.
-- `variant`: `"thumb-left"` (the default), `"thumb-right"`, or `"pill"` (label only, good for small items).
+- `label` is the pill's text: keep it to one or two words. `title` (optional) is the longer name shown as the close-up's heading.
+- `closeup.crop` is the part of the photo to show, in % (`x`, `y`, `w`, `h`). To show a separate close-up photo instead, use `"closeup": { "image": "bed-closeup" }`.
+- `cardSide` (`"left"` or `"right"`), `cardDy` (vertical offset of the pill, negative = above the dot, default -56) and `cardDx` (gap from the dot, default 28) set where the pill sits. The tour moves a pill by itself if it would cover a panel or another pill.
+
+**View card** (a photo button that leads to another view of the same room, such as the view from the bed):
+
+```json
+{ "type": "view", "x": 58, "y": 76, "target": "double-room-bed-view", "label": "View from bed" }
+```
+
+It shows a small picture of the `target` scene with the label and an arrow, centred on `x`/`y`. On phones, view cards are shown before object pills.
 
 ### Adding a room, for example a Hill View Deluxe Room
 
@@ -103,15 +113,15 @@ Hotspot positions are percentages of the photo: `x` from the left edge, `y` from
 
 Add `?edit=1` to the address, for example http://localhost:5173/?edit=1#scene=hall. It also works on the live site. Nothing is saved online: you download the file and put it in the project.
 
-- **Click** the photo to get that point's `x`/`y` and ready-made JSON for an arrow or an object hotspot.
+- **Click** the photo to get that point's `x`/`y` and ready-made JSON for an arrow, an object hotspot or a view card.
 - **Shift + drag** draws a crop rectangle for a close-up.
 - **Alt (Option) + click** sets the scene's `focus`.
-- **Drag** dots, arrows and cards to move them.
+- **Drag** dots, arrows, view cards and pills to move them.
 - **Copy scene JSON** copies the current scene. **Download scenes.json** saves the whole file with all your changes: replace `src/data/scenes.json` with it.
 
 ## Using the tour
 
-Drag to look around. Zoom with the slider, the mouse wheel or a pinch. Tap a floor arrow to move and a card to see a close-up. The menu at the top right and the mini-map at the bottom right jump to any scene, and **Hide UI** leaves just the photo.
+Drag to look around. Zoom with the slider or the mouse wheel; on phones, pinch or double-tap. Tap a floor arrow or a view card to move, and an object pill to see a close-up. The menu at the top right jumps to any scene, **Details** (on phones) shows the room description, and **Hide UI** leaves just the photo.
 
 Keyboard: ← / → previous or next scene, ↑ / ↓ or + / − zoom, 0 resets the zoom, H hides or shows the UI, Esc closes things.
 

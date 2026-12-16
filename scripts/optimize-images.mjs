@@ -135,9 +135,9 @@ function validateScenes(data, photoKeys) {
     }
     (s.hotspots || []).forEach((h, i) => {
       const hw = `${where} hotspot #${i + 1} (${h.label || h.target || h.type})`;
-      if (!['nav', 'info'].includes(h.type)) errors.push(`${hw}: type must be "nav" or "info"`);
+      if (!['nav', 'info', 'view'].includes(h.type)) errors.push(`${hw}: type must be "nav", "info" or "view"`);
       if (!(h.x >= 0 && h.x <= 100 && h.y >= 0 && h.y <= 100)) errors.push(`${hw}: x/y must be percentages 0–100`);
-      if (h.type === 'nav' && !ids.has(h.target)) errors.push(`${hw}: target "${h.target}" is not a scene id`);
+      if ((h.type === 'nav' || h.type === 'view') && !ids.has(h.target)) errors.push(`${hw}: target "${h.target}" is not a scene id`);
       if (h.type === 'info') {
         const crop = h.closeup?.crop || h.thumb?.crop;
         if (crop && (crop.x < 0 || crop.y < 0 || crop.w <= 0 || crop.h <= 0 || crop.x + crop.w > 100.01 || crop.y + crop.h > 100.01)) {

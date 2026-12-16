@@ -42,9 +42,7 @@ function obstacles() {
     add($('info'));
     if (isCompact()) {
       add($('sceneBtn'));
-      // the glass capsule holding the two small pills is a pseudo-element (150px wide)
-      const tb = $('topbar').getBoundingClientRect();
-      list.push({ l: tb.right - fr.left - 150, t: tb.top - fr.top, r: tb.right - fr.left, b: tb.bottom - fr.top });
+      add($('topbarActions')); // the glass capsule with Details / Hide UI
       for (const p of $('book').querySelectorAll('.pill')) add(p, true);
     } else {
       add($('topbar'));
@@ -79,7 +77,7 @@ const hotspots = new Hotspots($('hotspots'), {
   getObstacles: obstacles,
   isCompact,
   unit,
-  onNav: (h, origin) => go(h.target, { origin, direction: Math.abs(h.rotate || 0) >= 120 ? 'back' : 'forward' }),
+  onNav: (h, origin) => go(h.target, { origin, direction: h.type === 'nav' && Math.abs(h.rotate || 0) >= 120 ? 'back' : 'forward' }),
   onInfo: (h) => modal.open(current, h),
 });
 
@@ -92,7 +90,11 @@ const menu = createMenu({
   onPick: (id) => go(id, { direction: 'forward' }),
 });
 
-const minimap = new Minimap($('map'), { tour, onPick: (id) => go(id, { direction: 'forward' }) });
+// The floor-plan mini-map is switched with "features": { "minimap": true } in scenes.json.
+const minimap = tour.features.minimap
+  ? new Minimap($('map'), { tour, onPick: (id) => go(id, { direction: 'forward' }) })
+  : null;
+if (!minimap) $('map').hidden = true;
 
 const modal = createModal({ root: $('modal'), tour, frame, isCompact });
 
@@ -127,13 +129,13 @@ function setInfo(scene) {
     info.classList.add('is-swapping');
     setTimeout(swap, 220);
   }
-  $('sceneBtnText').textContent = scene.title;
+  $('sceneBtnText').textContent = scene.short || scene.title; // "short" keeps long names readable in the button
   $('announcer').textContent = `${scene.title}. ${scene.description || ''}`;
   document.title = `${scene.title} · ${SITE_TITLE}`;
 }
 
 function preloadNeighbours(scene) {
-  const ids = new Set(scene.hotspots.filter((h) => h.type === 'nav').map((h) => h.target));
+  const ids = new Set(scene.hotspots.filter((h) => h.type === 'nav' || h.type === 'view').map((h) => h.target));
   const idx = tour.scenes.indexOf(scene);
   if (tour.scenes[idx + 1]) ids.add(tour.scenes[idx + 1].id);
   const run = () => {
@@ -170,7 +172,7 @@ async function go(id, { origin = null, direction, push = true, instant = false }
   app.style.setProperty('--tint', scene.tint);
   setAmbient(scene);
   menu.setCurrent(scene.id);
-  minimap.setScene(scene);
+  minimap?.setScene(scene);
   updateBooking({ wa: $('waLink'), call: $('callLink'), property: tour.property, scene });
   modal.close();
   hotspots.hideAll();

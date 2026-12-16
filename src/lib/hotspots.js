@@ -1,15 +1,16 @@
 /**
  * Hotspots layer.
  *
- *  info → white dot + elbow connector + glass card (label + thumbnail),
- *         card variants "thumb-left" (default), "thumb-right", "pill".
- *  nav  → frosted ellipse "on the floor" with a white chevron in perspective.
+ *  info → white dot + elbow connector + compact glass pill with the label.
+ *  view → glass button card (thumbnail of the target scene + label + arrow),
+ *         e.g. "View from bed"; tapping it moves to that scene.
+ *  nav  → frosted ellipse "on the floor" with a white chevron, label below.
  *
  * Everything is positioned from image % → screen px on every pan/zoom, and a
  * small layout pass keeps cards inside the frame and clear of the UI panels
- * (flipping side / direction when needed). On phones at most 2 cards show.
+ * (flipping side / direction when needed). On phones at most 2 cards show,
+ * view cards first.
  */
-import { closeupOf, fitCrop } from './data.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 const el = (tag, cls, text) => {
@@ -26,12 +27,27 @@ const svg = (tag, attrs = {}) => {
 const overlap = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
 const inside = (p, r, pad = 0) => p.x >= r.l - pad && p.x <= r.r + pad && p.y >= r.t - pad && p.y <= r.b + pad;
 
-/** Chevron pointing "forward" (−y) inside a unit circle, rotated on the floor. */
+/**
+ * Chevron pointing in a floor direction (0 = ahead, 90 = right, 180 = back).
+ * The viewBox has the ellipse's proportions, so one unit is the same length
+ * across and down. A symmetric chevron is flattened along its own axis (for
+ * perspective) and then rotated, so it never skews into odd shapes.
+ */
 function chevron(rotate = 0) {
-  const s = svg('svg', { class: 'nav__chev', viewBox: '-1 -1 2 2', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
-  const g = svg('g', { transform: `rotate(${rotate})` });
-  // thick "^" drawn as a filled outline so it squashes like paint on the floor
-  g.append(svg('path', { d: 'M-0.4 0.05 L0 -0.35 L0.4 0.05 L0.4 0.35 L0 -0.05 L-0.4 0.35 Z' }));
+  const s = svg('svg', { class: 'nav__chev', viewBox: '-3.9 -1 7.8 2', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+  const r = ((((rotate + 180) % 360) + 360) % 360) - 180; // -180..180
+  const t = (r * Math.PI) / 180;
+  // near-forward arrows follow the floor; sideways ones become a plain "<" / ">",
+  // near-backward ones a plain "v", so none of them turn into odd diagonal shapes
+  const screen = Math.abs(r) <= 30 ? Math.atan2(Math.sin(t), Math.cos(t) * 0.45)
+    : Math.abs(r) < 150 ? Math.sign(r) * (Math.PI / 2)
+    : Math.PI;
+  const side = Math.abs(Math.sin(screen));
+  const k = 1 - 0.45 * side; // sideways arrows must fit the ellipse's height
+  const squash = 0.45 + 0.55 * side; // only arrows pointing into the picture are flattened
+  const deg = ((screen * 180) / Math.PI).toFixed(1);
+  const g = svg('g', { transform: `rotate(${deg}) scale(${k.toFixed(3)} ${(k * squash).toFixed(3)})` });
+  g.append(svg('path', { d: 'M-1.5 0.25 L0 -0.8 L1.5 0.25 L1.5 0.8 L0 -0.25 L-1.5 0.8 Z' }));
   s.append(g);
   return s;
 }
@@ -56,37 +72,28 @@ export class Hotspots {
   render(scene) {
     this.scene = scene;
     this.root.replaceChildren();
-    this.items = scene.hotspots.map((h) => (h.type === 'nav' ? this.buildNav(h) : this.buildInfo(h, scene)));
+    this.items = scene.hotspots.map((h) =>
+      h.type === 'nav' ? this.buildNav(h) : h.type === 'view' ? this.buildView(h) : this.buildInfo(h));
     for (const it of this.items) this.root.append(it.el);
     this.sizesDirty = true;
     this.layout();
   }
 
-  buildInfo(h, scene) {
-    const variant = ['thumb-left', 'thumb-right', 'pill'].includes(h.variant) ? h.variant : 'thumb-left';
+  buildInfo(h) {
     const root = el('div', 'hs hs--info is-entering');
     const line = svg('svg', { class: 'hs__line', 'aria-hidden': 'true' });
     const path = svg('path');
     line.append(path);
 
-    const card = el('button', `hs__card hs__card--${variant} glass`);
+    const name = h.title || h.label;
+    const card = el('button', 'hs__card glass');
     card.type = 'button';
-    card.setAttribute('aria-label', `${h.label}: open close-up`);
-    let thumb = null, thumbImg = null;
-    if (variant !== 'pill') {
-      thumb = el('span', 'hs__thumb');
-      thumbImg = new Image();
-      thumbImg.alt = '';
-      thumbImg.decoding = 'async';
-      thumbImg.draggable = false;
-      thumb.append(thumbImg);
-      card.append(thumb);
-    }
+    card.setAttribute('aria-label', `${name}: open close-up`);
     card.append(el('span', 'hs__label', h.label));
 
     const dot = el('button', 'hs__dot');
     dot.type = 'button';
-    dot.setAttribute('aria-label', `${h.label}: open close-up`);
+    dot.setAttribute('aria-label', `${name}: open close-up`);
     dot.tabIndex = -1; // the card is the keyboard target; avoid double tab stops
 
     root.append(line, card, dot);
@@ -101,12 +108,39 @@ export class Hotspots {
       open(e);
     });
 
-    const item = { kind: 'info', h, el: root, card, dot, path, line, thumb, thumbImg, variant, size: null, src: null };
-    if (thumbImg) {
-      item.src = closeupOf(this.tour, scene, h, 'thumb');
-      thumbImg.src = item.src.url;
+    return { kind: 'info', h, el: root, card, dot, path, line, size: null };
+  }
+
+  /** "View from bed"-style button: a photo of where it leads, so it reads as a way to move. */
+  buildView(h) {
+    const target = this.tour.byId.get(h.target);
+    const label = h.label || target?.title || h.target;
+    const root = el('div', 'hs hs--view is-entering');
+    const btn = el('button', 'view glass');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', `${label}: go to ${target?.title || label}`);
+    const thumb = el('span', 'view__thumb');
+    if (target) {
+      // blurred placeholder at once, then the target photo itself (it is preloaded as a neighbour)
+      thumb.style.backgroundImage = `url("${target.photo.lqip}")`;
+      const img = new Image();
+      img.alt = '';
+      img.decoding = 'async';
+      img.draggable = false;
+      img.style.objectPosition = `${target.focus.x}% ${target.focus.y}%`;
+      img.src = target.photo.url;
+      thumb.append(img);
     }
-    return item;
+    const go = svg('svg', { class: 'view__go', viewBox: '0 0 16 16', 'aria-hidden': 'true' });
+    go.append(svg('path', { d: 'M3 8h9M8.5 4l4 4-4 4' }));
+    btn.append(thumb, el('span', 'view__label', label), go);
+    root.append(btn);
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (root.dataset.dragged) return;
+      this.onNav(h, this.posOf(h));
+    });
+    return { kind: 'view', h, el: root, btn, size: null };
   }
 
   buildNav(h) {
@@ -149,10 +183,8 @@ export class Hotspots {
         it.size = { w: it.btn.offsetWidth, h: it.btn.offsetHeight, lw: tag.offsetWidth, lh: tag.offsetHeight };
         continue;
       }
-      it.size = { w: it.card.offsetWidth, h: it.card.offsetHeight };
-      if (it.thumb && it.src) {
-        fitCrop(it.thumbImg, it.src, it.thumb.clientWidth, it.thumb.clientHeight);
-      }
+      const box = it.kind === 'view' ? it.btn : it.card;
+      it.size = { w: box.offsetWidth, h: box.offsetHeight };
     }
     this.sizesDirty = false;
   }
@@ -175,9 +207,9 @@ export class Hotspots {
       const p = this.posOf(it.h);
       const k = it.h.scale ?? 1;
       const nw = it.size.w * k, nh = it.size.h * k;
-      // on phones the label is always visible, so it counts as part of the marker
-      const lw = compact ? Math.max(nw, it.size.lw) : nw;
-      const extra = compact ? it.size.lh + 6 : 0;
+      // the label under the marker is always visible, so it counts as part of the marker
+      const lw = Math.max(nw, it.size.lw);
+      const extra = it.size.lh + (compact ? 6 : 8 * u);
       let y = p.y;
       const rectAt = (yy) => ({ l: p.x - lw / 2, r: p.x + lw / 2, t: yy - nh / 2, b: yy + nh / 2 + extra });
       if (!this.editing) {
@@ -198,21 +230,52 @@ export class Hotspots {
       if (!out) navRects.push(rectAt(y));
     }
 
-    // ---- info cards ----
+    // ---- info dots (none may sit under a UI panel, e.g. the room card) ----
     const infos = this.items.filter((it) => it.kind === 'info');
+    const dotPad = compact ? 8 : 14 * u;
     for (const it of infos) {
       it.p = this.posOf(it.h);
       it.visible = it.p.x >= 4 && it.p.x <= W - 4 && it.p.y >= 4 && it.p.y <= H - 4 &&
-        !obstacles.some((o) => inside(it.p, o, 6));
+        !obstacles.some((o) => inside(it.p, o, dotPad));
     }
+    const dots = infos.filter((it) => it.visible).map((it) => ({ l: it.p.x - 8, r: it.p.x + 8, t: it.p.y - 8, b: it.p.y + 8, it }));
+    const maxCards = compact ? 2 : Infinity;
+    const placed = [];
+    let shown = 0;
+
+    // ---- view cards (placed before info pills, so they win on phones) ----
+    for (const it of this.items) {
+      if (it.kind !== 'view') continue;
+      const p = this.posOf(it.h);
+      const { w, h } = it.size;
+      const step = (compact ? 36 : 44 * u);
+      // slide sideways to stay on screen while its anchor point is in view
+      const onScreen = p.x >= 0 && p.x <= W;
+      const shift = onScreen && !this.editing ? Math.min(Math.max(p.x - w / 2, bounds.l), bounds.r - w) - (p.x - w / 2) : 0;
+      let best = null;
+      for (const dy of [0, -step, step, -2 * step, 2 * step]) {
+        const l = p.x - w / 2 + shift;
+        const r = { l, r: l + w, t: p.y + dy - h / 2, b: p.y + dy + h / 2 };
+        if (!this.editing && (r.l < bounds.l || r.r > bounds.r || r.t < bounds.t || r.b > bounds.b)) continue;
+        let cost = 0;
+        for (const o of obstacles) cost += overlap(r, o) * 4;
+        for (const n of navRects) cost += overlap(r, n) * 2;
+        for (const d of dots) cost += overlap(r, d);
+        if (!best || cost < best.cost) best = { r, dy, cost };
+        if (cost === 0 || this.editing) break;
+      }
+      const ok = this.editing || (best && best.cost < w * h * 0.04 && shown < maxCards);
+      it.el.classList.toggle('is-out', !ok);
+      it.el.style.transform = `translate3d(${p.x + shift}px, ${p.y + (best?.dy || 0)}px, 0)`;
+      if (!ok) continue;
+      shown++;
+      placed.push(best.r);
+    }
+
+    // ---- info pills ----
     const order = compact
       ? infos.filter((it) => it.visible).sort((a, b) => Math.hypot(a.p.x - W / 2, a.p.y - H * 0.45) - Math.hypot(b.p.x - W / 2, b.p.y - H * 0.45))
       : infos.filter((it) => it.visible);
-    const maxCards = compact ? 2 : Infinity;
-    const placed = [];
-    const dots = infos.filter((it) => it.visible).map((it) => ({ l: it.p.x - 8, r: it.p.x + 8, t: it.p.y - 8, b: it.p.y + 8, it }));
-    let shown = 0;
-
     for (const it of infos) {
       it.el.classList.toggle('is-out', !it.visible);
       if (!it.visible) continue;
@@ -223,22 +286,22 @@ export class Hotspots {
       const { w: cw, h: ch } = it.size;
       const h = it.h;
       const scaleK = compact ? 0.8 : u;
-      const dx = Math.max(16, (h.cardDx ?? 48) * scaleK);
-      const dy0 = (h.cardDy ?? -100) * scaleK;
+      const dx = Math.max(16, (h.cardDx ?? 28) * scaleK);
+      const dy0 = (h.cardDy ?? -56) * scaleK;
       const side0 = h.cardSide === 'left' ? -1 : 1;
       const candidates = this.editing
         ? [[side0, dy0]]
         : (() => {
-          const far = Math.sign(dy0 || -1) * Math.max(Math.abs(dy0) * 1.6, 130 * scaleK);
+          const far = Math.sign(dy0 || -1) * Math.max(Math.abs(dy0) * 1.6, 90 * scaleK);
           // last resort (mostly phones, where a card cannot fit beside a central dot):
           // the card centred above or below its dot with a straight connector
-          const gap = ch / 2 + 30 * scaleK;
+          const gap = ch / 2 + 24 * scaleK;
           const up = dy0 <= 0 ? -1 : 1;
           return [
             [side0, dy0], [-side0, dy0], [side0, -dy0], [-side0, -dy0],
             [side0, dy0 * 0.5], [-side0, dy0 * 0.5], [side0, far], [-side0, far],
             [side0, -far], [-side0, -far], [side0, 0], [-side0, 0],
-            [0, up * gap], [0, -up * gap], [0, up * (gap + 60 * scaleK)], [0, -up * (gap + 60 * scaleK)],
+            [0, up * gap], [0, -up * gap], [0, up * (gap + 40 * scaleK)], [0, -up * (gap + 40 * scaleK)],
           ];
         })();
       let best = null;

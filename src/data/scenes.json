@@ -6,6 +6,7 @@
     "whatsappText": "Hi! I'd like to book a stay at Rawat Ji Homestay. I was looking at the {scene} on your virtual tour."
   },
   "start": "outside",
+  "features": { "minimap": false },
   "floors": [
     {
       "id": "ground",
@@ -49,19 +50,19 @@
           "type": "info", "x": 71.5, "y": 57.5, "label": "Signboard",
           "text": "Rawat Ji Homestay. Call or WhatsApp 6377746637 to book your stay.",
           "closeup": { "crop": { "x": 62, "y": 55, "w": 19, "h": 13 } },
-          "cardSide": "left", "cardDy": -100
+          "cardSide": "left", "cardDy": -50
         },
         {
-          "type": "info", "x": 45, "y": 13, "label": "Rooftop pavilion",
+          "type": "info", "x": 45, "y": 13, "label": "Rooftop", "title": "Rooftop pavilion",
           "text": "A covered rooftop pavilion with hanging lanterns sits on top of the house.",
           "closeup": { "crop": { "x": 28, "y": 0, "w": 34, "h": 26 } },
-          "cardSide": "right", "cardDy": 40
+          "cardSide": "right", "cardDy": 20
         },
         {
-          "type": "info", "x": 88, "y": 66, "label": "Green fields", "variant": "pill",
+          "type": "info", "x": 88, "y": 66, "label": "Green fields",
           "text": "Open green fields right beside the house.",
           "closeup": { "crop": { "x": 76, "y": 46, "w": 24, "h": 40 } },
-          "cardSide": "left", "cardDy": 40
+          "cardSide": "left", "cardDy": 20
         }
       ]
     },
@@ -77,16 +78,16 @@
         { "type": "nav", "x": 61.5, "y": 73, "target": "staircase", "label": "Enter the house", "rotate": -25, "scale": 0.8 },
         { "type": "nav", "x": 30, "y": 84, "target": "outside", "label": "Back to the gate", "rotate": 200 },
         {
-          "type": "info", "x": 49, "y": 51, "label": "Covered carport",
+          "type": "info", "x": 49, "y": 51, "label": "Carport", "title": "Covered carport",
           "text": "Covered parking inside the gated courtyard, right by the main door.",
           "closeup": { "crop": { "x": 26, "y": 38, "w": 36, "h": 36 } },
-          "cardSide": "left", "cardDy": -110
+          "cardSide": "left", "cardDy": -55
         },
         {
-          "type": "info", "x": 12, "y": 72, "label": "Courtyard garden",
+          "type": "info", "x": 12, "y": 72, "label": "Garden", "title": "Courtyard garden",
           "text": "Potted plants and flowers line the stone-paved courtyard.",
           "closeup": { "crop": { "x": 0, "y": 52, "w": 30, "h": 46 } },
-          "cardSide": "right", "cardDy": -120
+          "cardSide": "right", "cardDy": -60
         }
       ]
     },
@@ -103,16 +104,16 @@
         { "type": "nav", "x": 51.5, "y": 64, "target": "parking", "label": "Back to parking", "rotate": 0, "scale": 0.55 },
         { "type": "nav", "x": 72, "y": 82, "target": "basic-room", "label": "Basic Room", "rotate": 90, "scale": 0.9 },
         {
-          "type": "info", "x": 80, "y": 40, "label": "Washbasin & mirror",
+          "type": "info", "x": 80, "y": 40, "label": "Washbasin", "title": "Washbasin & mirror",
           "text": "A washbasin with mirror and hand wash in the ground-floor hall.",
           "closeup": { "crop": { "x": 69, "y": 30, "w": 22, "h": 50 } },
-          "cardSide": "left", "cardDy": -110
+          "cardSide": "left", "cardDy": -55
         },
         {
-          "type": "info", "x": 40, "y": 48, "label": "Marble staircase",
+          "type": "info", "x": 40, "y": 48, "label": "Staircase", "title": "Marble staircase",
           "text": "Marble stairs with a steel handrail lead up to the rooms, kitchen and terrace.",
           "closeup": { "crop": { "x": 24, "y": 30, "w": 26, "h": 52 } },
-          "cardSide": "left", "cardDy": -100
+          "cardSide": "left", "cardDy": -50
         }
       ]
     },
@@ -122,35 +123,73 @@
       "description": "Cosy twin room with two single beds, ideal for friends or budget stays.",
       "floor": "ground",
       "image": "basic-room-1",
-      "focus": { "x": 50, "y": 55 },
+      "focus": { "x": 55, "y": 55 },
       "map": { "x": 178, "y": 60, "dir": -20 },
       "hotspots": [
         { "type": "nav", "x": 52, "y": 63, "target": "basic-bathroom", "label": "Enter bathroom", "rotate": -5, "scale": 0.7 },
         { "type": "nav", "x": 60, "y": 84, "target": "staircase", "label": "Back to stair hall", "rotate": 180 },
-        { "type": "nav", "x": 24, "y": 88, "target": "basic-room-2", "label": "Other view", "rotate": 180, "scale": 0.8 },
+        { "type": "view", "x": 62, "y": 72, "target": "basic-room-bed-view", "label": "View from bed" },
         {
           "type": "info", "x": 74, "y": 58, "label": "Twin beds",
           "text": "Two single beds with fresh sheets, pillows and blankets.",
           "closeup": { "crop": { "x": 52, "y": 48, "w": 46, "h": 32 } },
-          "cardSide": "right", "cardDy": -170
+          "cardSide": "right", "cardDy": -80
         },
         {
-          "type": "info", "x": 80, "y": 74, "label": "Side table", "variant": "pill",
+          "type": "info", "x": 80, "y": 74, "label": "Side table",
           "text": "A granite-top side table between the beds.",
           "closeup": { "crop": { "x": 69, "y": 68, "w": 31, "h": 32 } },
-          "cardSide": "left", "cardDy": -40
+          "cardSide": "left", "cardDy": -20
         },
         {
           "type": "info", "x": 37, "y": 40, "label": "Window",
           "text": "A curtained window, plus a high ventilator window for fresh air.",
           "closeup": { "crop": { "x": 22, "y": 24, "w": 26, "h": 40 } },
-          "cardSide": "right", "cardDy": -120
+          "cardSide": "right", "cardDy": -60
         },
         {
-          "type": "info", "x": 20, "y": 62, "label": "Warm blankets", "variant": "pill",
+          "type": "info", "x": 20, "y": 62, "label": "Blankets", "title": "Warm blankets",
           "text": "Thick, warm blankets for cool hill nights.",
           "closeup": { "crop": { "x": 0, "y": 52, "w": 38, "h": 34 } },
-          "cardSide": "right", "cardDy": -70
+          "cardSide": "right", "cardDy": -35
+        }
+      ]
+    },
+    {
+      "id": "basic-room-bed-view",
+      "parent": "basic-room",
+      "title": "Basic Room – view from bed",
+      "short": "Basic Room · bed view",
+      "description": "The view from the bed: the second bed, two curtained windows and a mirror.",
+      "floor": "ground",
+      "image": "basic-room-bed-view",
+      "focus": { "x": 40, "y": 62 },
+      "map": { "x": 178, "y": 60, "dir": 160 },
+      "hotspots": [
+        { "type": "nav", "x": 27, "y": 92, "target": "basic-room", "label": "Back to room", "rotate": 180, "scale": 0.85 },
+        {
+          "type": "info", "x": 26, "y": 72, "label": "Bed", "title": "Second single bed",
+          "text": "The second single bed, with fresh sheets and a warm blanket.",
+          "closeup": { "crop": { "x": 0, "y": 58, "w": 44, "h": 42 } },
+          "cardSide": "right", "cardDy": -50
+        },
+        {
+          "type": "info", "x": 51, "y": 55, "label": "Windows", "title": "Windows & curtains",
+          "text": "Two curtained windows let in soft daylight.",
+          "closeup": { "crop": { "x": 0, "y": 26, "w": 62, "h": 56 } },
+          "cardSide": "left", "cardDy": -50
+        },
+        {
+          "type": "info", "x": 64, "y": 53, "label": "Mirror", "title": "Wall mirror",
+          "text": "A wall mirror with a small shelf.",
+          "closeup": { "crop": { "x": 57, "y": 44, "w": 14, "h": 20 } },
+          "cardSide": "right", "cardDy": -50
+        },
+        {
+          "type": "info", "x": 63, "y": 79, "label": "Blankets", "title": "Warm blankets",
+          "text": "Thick, warm blankets for cool hill nights.",
+          "closeup": { "crop": { "x": 40, "y": 66, "w": 44, "h": 30 } },
+          "cardSide": "right", "cardDy": -40
         }
       ]
     },
@@ -180,23 +219,22 @@
       "hotspots": [
         { "type": "nav", "x": 32, "y": 88, "target": "basic-room", "label": "Back to room", "rotate": 180 },
         {
-          "type": "info", "x": 23, "y": 28, "label": "Rain shower",
+          "type": "info", "x": 23, "y": 28, "label": "Shower", "title": "Rain shower",
           "text": "Overhead rain shower with a hot and cold mixer tap.",
           "closeup": { "crop": { "x": 8, "y": 2, "w": 26, "h": 64 } },
-          "thumb": { "crop": { "x": 13, "y": 3, "w": 20, "h": 20.5 } },
-          "cardSide": "right", "cardDy": 40
+          "cardSide": "right", "cardDy": 20
         },
         {
-          "type": "info", "x": 78, "y": 38, "label": "Washbasin & mirror",
+          "type": "info", "x": 78, "y": 38, "label": "Washbasin", "title": "Washbasin & mirror",
           "text": "Washbasin with mirror, glass shelves and hand wash.",
           "closeup": { "crop": { "x": 66, "y": 14, "w": 34, "h": 66 } },
-          "cardSide": "left", "cardDy": -90
+          "cardSide": "left", "cardDy": -45
         },
         {
-          "type": "info", "x": 50, "y": 68, "label": "Western toilet",
+          "type": "info", "x": 50, "y": 68, "label": "Toilet", "title": "Western toilet",
           "text": "Western toilet with a health faucet.",
           "closeup": { "crop": { "x": 36, "y": 56, "w": 30, "h": 42 } },
-          "cardSide": "left", "cardDy": -150
+          "cardSide": "left", "cardDy": -75
         }
       ]
     },
@@ -211,19 +249,18 @@
       "hotspots": [
         { "type": "nav", "x": 27, "y": 80, "target": "double-room", "label": "Double Bed Room", "rotate": -5 },
         { "type": "nav", "x": 44, "y": 78, "target": "kitchen", "label": "Kitchen", "rotate": 0, "scale": 0.9 },
-        { "type": "nav", "x": 80, "y": 80, "target": "terrace", "label": "Terrace", "rotate": 35 },
         { "type": "nav", "x": 66, "y": 87, "target": "staircase", "label": "Downstairs", "rotate": 180 },
         {
-          "type": "info", "x": 78, "y": 66, "label": "Dining table",
+          "type": "info", "x": 78, "y": 66, "label": "Dining", "title": "Dining table",
           "text": "A dining table with chairs in the open hall, beside the terrace.",
           "closeup": { "crop": { "x": 62, "y": 56, "w": 32, "h": 28 } },
-          "cardSide": "left", "cardDy": -150
+          "cardSide": "left", "cardDy": -75
         },
         {
           "type": "info", "x": 88, "y": 46, "label": "Hill view",
           "text": "Hills and treetops are in view from the upstairs hall.",
           "closeup": { "crop": { "x": 73, "y": 39, "w": 27, "h": 21 } },
-          "cardSide": "left", "cardDy": -140
+          "cardSide": "left", "cardDy": -70
         }
       ]
     },
@@ -233,62 +270,98 @@
       "description": "Spacious room with king-size bed, AC, smart TV, wardrobe and work desk.",
       "floor": "upper",
       "image": "double-room-1",
-      "focus": { "x": 48, "y": 55 },
+      "focus": { "x": 50, "y": 55 },
       "map": { "x": 96, "y": 58, "dir": -50 },
       "hotspots": [
-        { "type": "nav", "x": 40, "y": 74, "target": "double-bathroom", "label": "Enter bathroom", "rotate": -140, "scale": 0.85 },
-        { "type": "nav", "x": 36, "y": 86, "target": "hall", "label": "Back to hall", "rotate": 180 },
-        { "type": "nav", "x": 58, "y": 90, "target": "double-room-bed-view", "label": "View from the bed", "rotate": 150, "scale": 0.8 },
+        { "type": "nav", "x": 41, "y": 70, "target": "double-bathroom", "label": "Enter bathroom", "rotate": -140, "scale": 0.8 },
+        { "type": "nav", "x": 33, "y": 87, "target": "hall", "label": "Back to hall", "rotate": 180 },
+        { "type": "view", "x": 58, "y": 76, "target": "double-room-bed-view", "label": "View from bed" },
         {
-          "type": "info", "x": 3.5, "y": 32, "label": "Smart TV", "variant": "pill",
+          "type": "info", "x": 3.5, "y": 32, "label": "TV", "title": "Smart TV",
           "text": "Wall-mounted smart TV with a set-top box.",
           "closeup": { "crop": { "x": 0, "y": 1, "w": 11, "h": 40 } },
-          "cardSide": "right", "cardDy": 50
+          "cardSide": "right", "cardDy": 25
         },
         {
-          "type": "info", "x": 51, "y": 30.5, "label": "Split AC",
+          "type": "info", "x": 51, "y": 30.5, "label": "AC", "title": "Split AC",
           "text": "Split air conditioner to keep the room cool.",
           "closeup": { "crop": { "x": 42, "y": 21, "w": 18, "h": 17 } },
-          "cardSide": "right", "cardDy": -60
+          "cardSide": "right", "cardDy": -30
         },
         {
-          "type": "info", "x": 15, "y": 50, "label": "Wardrobe with mirror", "variant": "pill",
+          "type": "info", "x": 15, "y": 50, "label": "Wardrobe", "title": "Wardrobe with mirror",
           "text": "Spacious wooden wardrobe with a full-length mirror.",
           "closeup": { "crop": { "x": 6, "y": 27, "w": 27, "h": 42 } },
-          "cardSide": "right", "cardDy": -50
+          "cardSide": "right", "cardDy": -25
         },
         {
-          "type": "info", "x": 14, "y": 76, "label": "Work desk",
+          "type": "info", "x": 14, "y": 76, "label": "Desk", "title": "Work desk",
           "text": "A large work desk with a comfortable chair.",
           "closeup": { "crop": { "x": 0, "y": 58, "w": 34, "h": 42 } },
-          "cardSide": "right", "cardDy": 40
+          "cardSide": "right", "cardDy": 20
         },
         {
-          "type": "info", "x": 66, "y": 64, "label": "King-size bed",
+          "type": "info", "x": 66, "y": 64, "label": "Bed", "title": "King-size bed",
           "text": "King-size bed with fresh linen, soft pillows and a warm blanket.",
           "closeup": { "crop": { "x": 38, "y": 52, "w": 57, "h": 44 } },
-          "cardSide": "right", "cardDy": -110
+          "cardSide": "right", "cardDy": -55
         },
         {
-          "type": "info", "x": 82, "y": 36, "label": "Windows & curtains", "variant": "pill",
+          "type": "info", "x": 82, "y": 36, "label": "Windows", "title": "Windows & curtains",
           "text": "Two large windows with sheer golden curtains for soft daylight.",
           "closeup": { "crop": { "x": 59, "y": 22, "w": 34, "h": 40 } },
-          "cardSide": "left", "cardDy": -110
+          "cardSide": "left", "cardDy": -55
         }
       ]
     },
     {
       "id": "double-room-bed-view",
       "parent": "double-room",
-      "title": "Double Bed Room · Bed View",
-      "description": "The view from the bed: smart TV, work desk and door.",
+      "title": "Double Bed Room – view from bed",
+      "short": "Double Room · bed view",
+      "description": "The view from the bed: TV, work desk, wardrobe and the door.",
       "floor": "upper",
       "image": "double-room-bed-view",
-      "focus": { "x": 50, "y": 55 },
-      "map": { "x": 60, "y": 36, "dir": 120 },
+      "focus": { "x": 50, "y": 62 },
+      "map": { "x": 96, "y": 58, "dir": 130 },
       "hotspots": [
-        { "type": "nav", "x": 50, "y": 82, "target": "double-room", "label": "Turn around", "rotate": 180 },
-        { "type": "nav", "x": 70, "y": 76, "target": "double-bathroom", "label": "Enter bathroom", "rotate": 30 }
+        { "type": "nav", "x": 50, "y": 93, "target": "double-room", "label": "Back to room", "rotate": 180, "scale": 0.9 },
+        {
+          "type": "info", "x": 44.5, "y": 55.5, "label": "TV", "title": "Wall-mounted TV",
+          "text": "A wall-mounted TV with a set-top box, facing the bed.",
+          "closeup": { "crop": { "x": 35, "y": 46, "w": 19, "h": 20 } },
+          "cardSide": "right", "cardDy": -50
+        },
+        {
+          "type": "info", "x": 34, "y": 73, "label": "Desk", "title": "Work desk",
+          "text": "A work desk with a chair, under the TV.",
+          "closeup": { "crop": { "x": 27, "y": 60, "w": 28, "h": 30 } },
+          "cardSide": "left", "cardDy": -40
+        },
+        {
+          "type": "info", "x": 66, "y": 64, "label": "Wardrobe", "title": "Wooden wardrobe",
+          "text": "A tall wooden wardrobe with drawers.",
+          "closeup": { "crop": { "x": 57, "y": 43, "w": 24, "h": 46 } },
+          "cardSide": "left", "cardDy": -50
+        },
+        {
+          "type": "info", "x": 93, "y": 7, "label": "AC", "title": "Split AC",
+          "text": "Split air conditioner to keep the room cool.",
+          "closeup": { "crop": { "x": 82, "y": 0, "w": 18, "h": 16 } },
+          "cardSide": "left", "cardDy": 40
+        },
+        {
+          "type": "info", "x": 88, "y": 58, "label": "Window", "title": "Window & curtains",
+          "text": "A large window with golden curtains.",
+          "closeup": { "crop": { "x": 72, "y": 14, "w": 28, "h": 72 } },
+          "cardSide": "left", "cardDy": -50
+        },
+        {
+          "type": "info", "x": 9, "y": 62, "label": "Door", "title": "Wooden door",
+          "text": "A solid wooden door.",
+          "closeup": { "crop": { "x": 0, "y": 25, "w": 22, "h": 65 } },
+          "cardSide": "right", "cardDy": -50
+        }
       ]
     },
     {
@@ -303,29 +376,28 @@
       "hotspots": [
         { "type": "nav", "x": 70, "y": 80, "target": "double-room", "label": "Back to room", "rotate": 110 },
         {
-          "type": "info", "x": 55.5, "y": 22, "label": "Rain shower",
+          "type": "info", "x": 55.5, "y": 22, "label": "Shower", "title": "Rain shower",
           "text": "Overhead rain shower with a hot and cold mixer tap.",
           "closeup": { "crop": { "x": 44, "y": 12, "w": 24, "h": 52 } },
-          "thumb": { "crop": { "x": 48, "y": 13, "w": 16, "h": 16.5 } },
-          "cardSide": "left", "cardDy": 30
+          "cardSide": "left", "cardDy": 15
         },
         {
-          "type": "info", "x": 80, "y": 64, "label": "Washbasin & mirror",
+          "type": "info", "x": 80, "y": 64, "label": "Washbasin", "title": "Washbasin & mirror",
           "text": "Pedestal washbasin with a mirror, shelf and hand wash.",
           "closeup": { "crop": { "x": 66, "y": 28, "w": 26, "h": 50 } },
-          "cardSide": "left", "cardDy": -150
+          "cardSide": "left", "cardDy": -75
         },
         {
-          "type": "info", "x": 19, "y": 66, "label": "Western toilet",
+          "type": "info", "x": 19, "y": 66, "label": "Toilet", "title": "Western toilet",
           "text": "Western toilet with a health faucet.",
           "closeup": { "crop": { "x": 3, "y": 58, "w": 27, "h": 40 } },
-          "cardSide": "right", "cardDy": -170
+          "cardSide": "right", "cardDy": -80
         },
         {
-          "type": "info", "x": 29.5, "y": 14, "label": "Window & exhaust fan", "variant": "pill",
+          "type": "info", "x": 29.5, "y": 14, "label": "Exhaust fan", "title": "Window & exhaust fan",
           "text": "A window and an exhaust fan keep the bathroom airy.",
           "closeup": { "crop": { "x": 0, "y": 0, "w": 32, "h": 22 } },
-          "cardSide": "right", "cardDy": 30
+          "cardSide": "right", "cardDy": 15
         }
       ]
     },
@@ -343,19 +415,19 @@
           "type": "info", "x": 21, "y": 60, "label": "Fridge",
           "text": "A fridge for guests to keep food and drinks cool.",
           "closeup": { "crop": { "x": 4, "y": 44, "w": 31, "h": 56 } },
-          "cardSide": "right", "cardDy": -170
+          "cardSide": "right", "cardDy": -80
         },
         {
           "type": "info", "x": 53, "y": 54, "label": "Gas stove",
           "text": "Two-burner gas stove with an LPG cylinder, right by the window.",
           "closeup": { "crop": { "x": 42, "y": 44, "w": 24, "h": 36 } },
-          "cardSide": "right", "cardDy": -150
+          "cardSide": "right", "cardDy": -75
         },
         {
           "type": "info", "x": 86, "y": 70, "label": "Cookware",
           "text": "Pressure cookers, pots and pans, ready to use.",
           "closeup": { "crop": { "x": 68, "y": 56, "w": 32, "h": 40 } },
-          "cardSide": "left", "cardDy": -170
+          "cardSide": "left", "cardDy": -80
         }
       ]
     },

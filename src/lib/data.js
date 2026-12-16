@@ -47,12 +47,14 @@ export function buildTour(raw, photos, base = '/') {
   }
 
   for (const scene of scenes) {
-    scene.hotspots = (scene.raw.hotspots || []).filter((h) => h.type !== 'nav' || byId.has(h.target));
+    // arrows and view cards to scenes without a photo yet are left out
+    scene.hotspots = (scene.raw.hotspots || []).filter((h) => (h.type !== 'nav' && h.type !== 'view') || byId.has(h.target));
   }
 
   const start = byId.has(raw.start) ? raw.start : scenes[0]?.id;
   const floorOf = (id) => floors.find((f) => f.id === id);
-  return { raw, property: raw.property || {}, floors, scenes, byId, start, floorOf, resolve };
+  const features = { minimap: true, ...(raw.features || {}) };
+  return { raw, property: raw.property || {}, features, floors, scenes, byId, start, floorOf, resolve };
 }
 
 /**

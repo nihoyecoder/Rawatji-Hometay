@@ -230,9 +230,23 @@ export class Viewer {
     st.addEventListener('wheel', (e) => this.wheel(e), { passive: false });
     st.addEventListener('dblclick', (e) => {
       if (this.interceptor?.('dblclick', e)) return;
+      if (e.timeStamp - (this.touchZoomAt || -1e9) < 600) return; // a touch double-tap already zoomed
       const p = this.local(e);
       this.zoomTo(this.z > 1.3 ? 1 : 2, p.x, p.y);
     });
+  }
+
+  /** Touch double-tap toggles zoom (phones have no zoom slider). */
+  doubleTap(p, e) {
+    if (e.pointerType === 'mouse') return;
+    const last = this.lastTap;
+    if (last && e.timeStamp - last.t < 320 && dist(p, last) < 30) {
+      this.lastTap = null;
+      this.touchZoomAt = e.timeStamp;
+      this.zoomTo(this.z > 1.3 ? 1 : 2, p.x, p.y);
+    } else {
+      this.lastTap = { ...p, t: e.timeStamp };
+    }
   }
 
   local(e) {
@@ -290,7 +304,10 @@ export class Viewer {
     this.pointers.delete(e.pointerId);
     const g = this.gesture;
     if (g?.type === 'pan' && this.pointers.size === 0) {
-      if (!g.moved && !cancelled) this.onTap(p, e);
+      if (!g.moved && !cancelled) {
+        this.doubleTap(p, e);
+        this.onTap(p, e);
+      }
       else if (g.moved && !this.reducedMotion) this.fling(g.samples);
       this.gesture = null;
     } else if (g?.type === 'pinch') {

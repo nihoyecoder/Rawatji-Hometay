@@ -91,8 +91,9 @@ export function startEditor({ tour, viewer, hotspots, frame, app, getScene, rela
     cross.hidden = false;
     reproject();
     show(
-      `{ "type": "info", "x": ${q.x}, "y": ${q.y}, "label": "", "text": "", "closeup": { "crop": { "x": 0, "y": 0, "w": 30, "h": 30 } }, "cardSide": "right", "cardDy": -100 }\n` +
-      `{ "type": "nav", "x": ${q.x}, "y": ${q.y}, "target": "", "label": "", "rotate": 0 }`,
+      `{ "type": "info", "x": ${q.x}, "y": ${q.y}, "label": "", "title": "", "text": "", "closeup": { "crop": { "x": 0, "y": 0, "w": 30, "h": 30 } }, "cardSide": "right" }\n` +
+      `{ "type": "nav", "x": ${q.x}, "y": ${q.y}, "target": "", "label": "", "rotate": 0 }\n` +
+      `{ "type": "view", "x": ${q.x}, "y": ${q.y}, "target": "", "label": "" }`,
     );
   };
 
@@ -160,7 +161,9 @@ export function startEditor({ tour, viewer, hotspots, frame, app, getScene, rela
       window.removeEventListener('pointerup', upFn);
       if (moved) {
         const { type, x, y, target, label, rotate, cardSide, cardDx, cardDy } = h;
-        show(type === 'nav' ? { type, x, y, target, label, rotate } : { type, x, y, label, cardSide, cardDx, cardDy });
+        show(type === 'nav' ? { type, x, y, target, label, rotate }
+          : type === 'view' ? { type, x, y, target, label }
+          : { type, x, y, label, cardSide, cardDx, cardDy });
       } else {
         show(h);
       }
