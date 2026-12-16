@@ -61,7 +61,7 @@ Hotspot positions are percentages of the photo: `x` from the left edge, `y` from
 { "type": "nav", "x": 44, "y": 78, "target": "kitchen", "label": "Kitchen", "rotate": 0, "scale": 1 }
 ```
 
-`rotate` is the direction along the floor: 0 = straight ahead, 90 = right, -90 = left, 180 = back. Use a smaller `scale` (for example 0.6) for spots further away. On narrow screens an arrow slides in so it isn't cut off, and a side arrow (`rotate` 90 or -90) whose spot is off screen sticks to that edge of the screen.
+`rotate` is the direction along the floor: 0 = straight ahead (^), 90 = right (>), -90 = left (<), 180 = back (v). The chevron is drawn flat on the floor, and values in between snap to the nearest of these four (for example -25 shows as ahead). Use a smaller `scale` (for example 0.6) for spots further away. On narrow screens an arrow slides in so it isn't cut off, and a side arrow (`rotate` 90 or -90) whose spot is off screen sticks to that edge of the screen.
 
 **Object hotspot** (a dot, a short line and a small text pill; opens a close-up):
 
@@ -86,10 +86,10 @@ Hotspot positions are percentages of the photo: `x` from the left edge, `y` from
 
 It shows a small picture of the `target` scene with the label and an arrow, centred on `x`/`y`. On phones, view cards are shown before object pills.
 
-Add `"dock": "right"` to keep a card at the right edge of the screen on every device (only `y` is used). The Parking scene uses this for its room shortcuts:
+Add `"dock": "right"` for a room shortcut: a larger card with the picture on top and the name below, kept at the right edge of the screen on every device. Several docked cards stack in a column (side by side on short landscape phones), placed around the average of their `y` values; `x` is not used. `text` adds an optional short second line. The Parking scene uses this:
 
 ```json
-{ "type": "view", "x": 90, "y": 56, "target": "basic-room", "label": "Basic Room", "dock": "right" }
+{ "type": "view", "x": 90, "y": 46, "target": "basic-room", "label": "Basic Room", "text": "Two single beds", "dock": "right" }
 ```
 
 ### Adding a room, for example a Hill View Deluxe Room

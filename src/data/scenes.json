@@ -77,8 +77,8 @@
       "hotspots": [
         { "type": "nav", "x": 61.5, "y": 73, "target": "staircase", "label": "Enter the house", "rotate": -25, "scale": 0.8 },
         { "type": "nav", "x": 30, "y": 84, "target": "outside", "label": "Back to the gate", "rotate": 200 },
-        { "type": "view", "x": 90, "y": 56, "target": "basic-room", "label": "Basic Room", "dock": "right" },
-        { "type": "view", "x": 90, "y": 68, "target": "double-room", "label": "Double Room", "dock": "right" },
+        { "type": "view", "x": 90, "y": 46, "target": "basic-room", "label": "Basic Room", "text": "Two single beds", "dock": "right" },
+        { "type": "view", "x": 90, "y": 58, "target": "double-room", "label": "Double Room", "text": "King-size bed · AC", "dock": "right" },
         {
           "type": "info", "x": 49, "y": 51, "label": "Carport", "title": "Covered carport",
           "text": "Covered parking inside the gated courtyard, right by the main door.",
@@ -246,7 +246,7 @@
       "description": "A bright, airy hall leading to the rooms, kitchen and terrace.",
       "floor": "upper",
       "image": "hall",
-      "focus": { "x": 36, "y": 55 },
+      "focus": { "x": 36, "y": 62 },
       "map": { "x": 92, "y": 122, "dir": 35 },
       "hotspots": [
         { "type": "nav", "x": 27, "y": 80, "target": "double-room", "label": "Double Bed Room", "rotate": -5 },

@@ -3,7 +3,7 @@ import rawData from './data/scenes.json';
 import photos from './data/photos.generated.json';
 import { buildTour } from './lib/data.js';
 import { Viewer } from './lib/viewer.js';
-import { Hotspots } from './lib/hotspots.js';
+import { Hotspots, arrowDir } from './lib/hotspots.js';
 import { Minimap } from './lib/minimap.js';
 import { createMenu, createZoom, createModal, updateBooking } from './lib/ui.js';
 
@@ -77,7 +77,7 @@ const hotspots = new Hotspots($('hotspots'), {
   getObstacles: obstacles,
   isCompact,
   unit,
-  onNav: (h, origin) => go(h.target, { origin, direction: h.type === 'nav' && Math.abs(h.rotate || 0) >= 120 ? 'back' : 'forward' }),
+  onNav: (h, origin) => go(h.target, { origin, direction: h.type === 'nav' && arrowDir(h.rotate) === 180 ? 'back' : 'forward' }),
   onInfo: (h) => modal.open(current, h),
 });
 

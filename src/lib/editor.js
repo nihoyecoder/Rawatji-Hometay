@@ -160,9 +160,9 @@ export function startEditor({ tour, viewer, hotspots, frame, app, getScene, rela
       window.removeEventListener('pointermove', moveFn);
       window.removeEventListener('pointerup', upFn);
       if (moved) {
-        const { type, x, y, target, label, rotate, cardSide, cardDx, cardDy, dock } = h;
+        const { type, x, y, target, label, text, rotate, cardSide, cardDx, cardDy, dock } = h;
         show(type === 'nav' ? { type, x, y, target, label, rotate }
-          : type === 'view' ? { type, x, y, target, label, dock }
+          : type === 'view' ? { type, x, y, target, label, text, dock }
           : { type, x, y, label, cardSide, cardDx, cardDy });
       } else {
         show(h);

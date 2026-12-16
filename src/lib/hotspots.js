@@ -28,27 +28,41 @@ const overlap = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) *
 const inside = (p, r, pad = 0) => p.x >= r.l - pad && p.x <= r.r + pad && p.y >= r.t - pad && p.y <= r.b + pad;
 
 /**
- * Chevron pointing in a floor direction (0 = ahead, 90 = right, 180 = back).
- * The viewBox has the ellipse's proportions, so one unit is the same length
- * across and down. A symmetric chevron is flattened along its own axis (for
- * perspective) and then rotated, so it never skews into odd shapes.
+ * Floor direction of an arrow, snapped to the four clean ones:
+ * 0 = ahead (^), 90 = right (>), -90 = left (<), 180 = back (v).
  */
+export function arrowDir(rotate = 0) {
+  const r = ((((rotate % 360) + 540) % 360) - 180); // -180..180
+  if (Math.abs(r) <= 45) return 0;
+  if (Math.abs(r) >= 135) return 180;
+  return Math.sign(r) * 90;
+}
+
+/**
+ * The white chevron, painted flat on the floor like the reference arrows: drawn in
+ * floor units (the disc is a circle of radius 1), turned to its direction, then seen
+ * at the disc's angle (across × 3.9, down × 1, the ellipse's proportions).
+ */
+const CHEV = (() => {
+  const th = (33 * Math.PI) / 180, c = Math.cos(th), s = Math.sin(th);
+  const half = 0.41, t = 0.23; // half-width and band thickness, as measured on the reference
+  const L = (half - (t / 2) * s) / c;
+  return [
+    [-(L * c + (t / 2) * s), L * s - (t / 2) * c], [0, -t / (2 * c)], [L * c + (t / 2) * s, L * s - (t / 2) * c],
+    [L * c - (t / 2) * s, L * s + (t / 2) * c], [0, t / (2 * c)], [-(L * c - (t / 2) * s), L * s + (t / 2) * c],
+  ];
+})();
 function chevron(rotate = 0) {
   const s = svg('svg', { class: 'nav__chev', viewBox: '-3.9 -1 7.8 2', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
-  const r = ((((rotate + 180) % 360) + 360) % 360) - 180; // -180..180
-  const t = (r * Math.PI) / 180;
-  // near-forward arrows follow the floor; sideways ones become a plain "<" / ">",
-  // near-backward ones a plain "v", so none of them turn into odd diagonal shapes
-  const screen = Math.abs(r) <= 30 ? Math.atan2(Math.sin(t), Math.cos(t) * 0.45)
-    : Math.abs(r) < 150 ? Math.sign(r) * (Math.PI / 2)
-    : Math.PI;
-  const side = Math.abs(Math.sin(screen));
-  const k = 1 - 0.45 * side; // sideways arrows must fit the ellipse's height
-  const squash = 0.45 + 0.55 * side; // only arrows pointing into the picture are flattened
-  const deg = ((screen * 180) / Math.PI).toFixed(1);
-  const g = svg('g', { transform: `rotate(${deg}) scale(${k.toFixed(3)} ${(k * squash).toFixed(3)})` });
-  g.append(svg('path', { d: 'M-1.5 0.25 L0 -0.8 L1.5 0.25 L1.5 0.8 L0 -0.25 L-1.5 0.8 Z' }));
-  s.append(g);
+  const yaw = arrowDir(rotate);
+  const a = (yaw * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
+  const k = yaw % 180 ? 1.2 : 1; // sideways arrows are foreshortened the most, so draw them a bit larger
+  let pts = CHEV.map(([x, y]) => [(x * ca - y * sa) * k, (x * sa + y * ca) * k]);
+  // centre the shape on the disc
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const mx = (Math.min(...xs) + Math.max(...xs)) / 2, my = (Math.min(...ys) + Math.max(...ys)) / 2;
+  pts = pts.map(([x, y]) => [(x - mx) * 3.9, y - my]);
+  s.append(svg('path', { d: `M${pts.map(([x, y]) => `${x.toFixed(3)} ${y.toFixed(3)}`).join(' L')} Z` }));
   return s;
 }
 
@@ -115,10 +129,12 @@ export class Hotspots {
   buildView(h) {
     const target = this.tour.byId.get(h.target);
     const label = h.label || target?.title || h.target;
-    const root = el('div', 'hs hs--view is-entering');
-    const btn = el('button', 'view glass');
+    // docked cards are room shortcuts, drawn as item cards: picture on top, name (and a detail) below
+    const item = h.dock === 'right';
+    const root = el('div', `hs hs--view${item ? ' hs--item' : ''} is-entering`);
+    const btn = el('button', `view${item ? ' view--item' : ''} glass`);
     btn.type = 'button';
-    btn.setAttribute('aria-label', `${label}: go to ${target?.title || label}`);
+    btn.setAttribute('aria-label', `${label}${h.text ? ` (${h.text})` : ''}: go to ${target?.title || label}`);
     const thumb = el('span', 'view__thumb');
     if (target) {
       // blurred placeholder at once, then the target photo itself (it is preloaded as a neighbour)
@@ -133,7 +149,16 @@ export class Hotspots {
     }
     const go = svg('svg', { class: 'view__go', viewBox: '0 0 16 16', 'aria-hidden': 'true' });
     go.append(svg('path', { d: 'M3 8h9M8.5 4l4 4-4 4' }));
-    btn.append(thumb, el('span', 'view__label', label), go);
+    if (item) {
+      const body = el('span', 'view__body');
+      const name = el('span', 'view__label', label);
+      name.append(go);
+      body.append(name);
+      if (h.text) body.append(el('span', 'view__sub', h.text));
+      btn.append(thumb, body);
+    } else {
+      btn.append(thumb, el('span', 'view__label', label), go);
+    }
     root.append(btn);
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -203,61 +228,84 @@ export class Hotspots {
     const bounds = { l: pad, t: pad, r: W - pad, b: H - pad };
 
     // ---- nav markers ----
-    const navRects = [];
-    for (const it of this.items) {
-      if (it.kind !== 'nav') continue;
-      const p = this.posOf(it.h);
-      const k = it.h.scale ?? 1;
-      const nw = it.size.w * k, nh = it.size.h * k;
-      // the label under the marker is always visible, so it counts as part of the marker
-      const lw = Math.max(nw, it.size.lw);
-      const extra = it.size.lh + (compact ? 6 : 8 * u);
-      let y = p.y;
-      let x = p.x;
-      const reach = Math.max(H * 0.22, 120); // how far a marker may move from its spot
-      let clashOut = false;
-      if (!this.editing) {
-        // slide a marker whose spot is on screen fully into view; a side arrow ("<" or ">")
-        // whose spot is off screen in the direction it points sticks to that edge instead,
-        // so narrow phones still show "this way"
-        const r = ((((it.h.rotate ?? 0) % 360) + 540) % 360) - 180;
-        const side = Math.abs(r) > 30 && Math.abs(r) < 150 ? Math.sign(r) : 0;
-        if ((p.x >= 0 && p.x <= W) || (side > 0 && p.x > W) || (side < 0 && p.x < 0)) {
-          x = Math.min(Math.max(p.x, bounds.l + lw / 2), bounds.r - lw / 2);
+    const navs = this.items.filter((it) => it.kind === 'nav');
+    const reach = Math.max(H * 0.25, 140); // how far a marker may move from its spot
+    // place the arrows in the given order; later ones make room for earlier ones
+    const placeNavs = (order) => {
+      const rects = [], res = new Map();
+      let hidden = 0;
+      for (const it of order) {
+        const p = this.posOf(it.h);
+        const k = it.h.scale ?? 1;
+        const nw = it.size.w * k, nh = it.size.h * k;
+        // the label under the marker is always visible, so it counts as part of the marker
+        const lw = Math.max(nw, it.size.lw);
+        const extra = it.size.lh + (compact ? 6 : 8 * u);
+        let y = p.y;
+        let x = p.x;
+        let clashOut = false;
+        if (!this.editing) {
+          // slide a marker whose spot is on screen fully into view; a side arrow ("<" or ">")
+          // whose spot is off screen in the direction it points sticks to that edge instead,
+          // so narrow phones still show "this way"
+          const dir = arrowDir(it.h.rotate);
+          const side = dir === 90 ? 1 : dir === -90 ? -1 : 0;
+          if ((p.x >= 0 && p.x <= W) || (side > 0 && p.x > W) || (side < 0 && p.x < 0)) {
+            x = Math.min(Math.max(p.x, bounds.l + lw / 2), bounds.r - lw / 2);
+          }
         }
+        const rectAt = (yy, xx = x) => ({ l: xx - lw / 2, r: xx + lw / 2, t: yy - nh / 2, b: yy + nh / 2 + extra });
+        if (!this.editing) {
+          // keep floor arrows inside the frame, then above the bottom panels (in that order,
+          // so pulling an arrow up from below the frame can't park it behind the Book bar)
+          if (y + nh / 2 + extra > H - 6) y = H - 6 - nh / 2 - extra;
+          for (let i = 0; i < 3; i++) {
+            const hit = obstacles.find((o) => o.bottom && overlap(rectAt(y), o) > 0);
+            if (!hit) break;
+            // a short step sideways keeps the arrow on its floor spot; otherwise lift it above the panel
+            const aside = [hit.l - lw / 2 - 6, hit.r + lw / 2 + 6]
+              .filter((xx) => Math.abs(xx - x) <= lw * 0.6 && xx - lw / 2 >= bounds.l && xx + lw / 2 <= bounds.r &&
+                !obstacles.some((o) => overlap(rectAt(y, xx), o) > 0))
+              .sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0];
+            if (aside !== undefined) x = aside;
+            else y = hit.t - nh / 2 - extra - 6;
+          }
+          // don't cover an arrow placed before: step a little sideways, or below or above it;
+          // with no room, hide it instead
+          const clash = rects.find((n) => overlap(rectAt(y), n) > nw * nh * 0.1);
+          if (clash) {
+            const free = ([xx, yy]) => yy - nh / 2 >= 6 && yy + nh / 2 + extra <= H - 6 && Math.abs(yy - p.y) <= reach &&
+              xx - lw / 2 >= bounds.l && xx + lw / 2 <= bounds.r && Math.abs(xx - x) <= lw * 0.6 &&
+              !rects.some((n) => overlap(rectAt(yy, xx), n) > 0) &&
+              !obstacles.some((o) => overlap(rectAt(yy, xx), o) > 0);
+            const alt = [[clash.l - lw / 2 - 4, y], [clash.r + lw / 2 + 4, y],
+              [x, clash.b + nh / 2 + 4], [x, clash.t - nh / 2 - extra - 4]].find(free);
+            if (alt) [x, y] = alt;
+            else clashOut = true;
+          }
+        }
+        const out = clashOut || x < -nw / 4 || x > W + nw / 4 || y < nh / 2 || Math.abs(y - p.y) > reach ||
+          (!this.editing && obstacles.some((o) => !o.bottom && overlap(rectAt(y), o) > nw * nh * 0.25));
+        res.set(it, { x, y, k, out });
+        if (out) hidden++;
+        else rects.push(rectAt(y));
       }
-      const rectAt = (yy, xx = x) => ({ l: xx - lw / 2, r: xx + lw / 2, t: yy - nh / 2, b: yy + nh / 2 + extra });
-      if (!this.editing) {
-        // keep floor arrows inside the frame, then above the bottom panels (in that order,
-        // so pulling an arrow up from below the frame can't park it behind the Book bar)
-        if (y + nh / 2 + extra > H - 6) y = H - 6 - nh / 2 - extra;
-        for (let i = 0; i < 3; i++) {
-          const hit = obstacles.find((o) => o.bottom && overlap(rectAt(y), o) > 0);
-          if (!hit) break;
-          y = hit.t - nh / 2 - extra - 6;
-        }
-        // don't cover an arrow placed earlier (e.g. a side arrow pinned to the edge):
-        // step a little sideways, or below or above it; with no room, hide it instead
-        const clash = navRects.find((n) => overlap(rectAt(y), n) > nw * nh * 0.1);
-        if (clash) {
-          const free = ([xx, yy]) => yy - nh / 2 >= 6 && yy + nh / 2 + extra <= H - 6 && Math.abs(yy - p.y) <= reach &&
-            xx - lw / 2 >= bounds.l && xx + lw / 2 <= bounds.r && Math.abs(xx - x) <= lw * 0.6 &&
-            !navRects.some((n) => overlap(rectAt(yy, xx), n) > 0) &&
-            !obstacles.some((o) => overlap(rectAt(yy, xx), o) > 0);
-          const alt = [[clash.l - lw / 2 - 4, y], [clash.r + lw / 2 + 4, y],
-            [x, clash.b + nh / 2 + 4], [x, clash.t - nh / 2 - extra - 4]].find(free);
-          if (alt) [x, y] = alt;
-          else clashOut = true;
-        }
-      }
-      const out = clashOut || x < -nw / 4 || x > W + nw / 4 || y < nh / 2 || Math.abs(y - p.y) > reach ||
-        (!this.editing && obstacles.some((o) => !o.bottom && overlap(rectAt(y), o) > nw * nh * 0.25));
+      return { rects, res, hidden };
+    };
+    let pass = placeNavs(navs);
+    if (pass.hidden && navs.length > 1 && !this.editing) {
+      // crowded (small frames): the other order may fit every arrow
+      const other = placeNavs([...navs].reverse());
+      if (other.hidden < pass.hidden) pass = other;
+    }
+    const navRects = pass.rects;
+    for (const it of navs) {
+      const { x, y, k, out } = pass.res.get(it);
       it.el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       it.el.style.setProperty('--k', k);
       it.el.classList.toggle('is-out', out);
       it.x = x;
       it.y = y;
-      if (!out) navRects.push(rectAt(y));
     }
 
     // ---- info dots (none may sit under a UI panel, e.g. the room card) ----
@@ -273,21 +321,83 @@ export class Hotspots {
     const placed = [];
     let shown = 0;
 
-    // ---- view cards (placed before info pills, so they win on phones) ----
+    // ---- docked room cards ("dock": "right"): a column at the right edge of the screen,
+    // or a row when a column doesn't fit (landscape phones). They are shortcuts, not
+    // object labels, so they don't use up the phone card limit.
+    const docked = this.editing ? [] : this.items.filter((it) => it.kind === 'view' && it.h.dock === 'right');
+    if (docked.length) {
+      const gap = compact ? 10 : 14 * u;
+      // free height at the right edge for the horizontal span l..r: below the top panels, above the bottom ones
+      const band = (l, r) => {
+        let t = bounds.t, b = bounds.b;
+        for (const o of obstacles) {
+          if (o.r <= l || o.l >= r) continue;
+          if (!o.bottom && (o.t + o.b) / 2 < H / 2) t = Math.max(t, o.b + gap);
+          else b = Math.min(b, o.t - gap);
+        }
+        return { t, b };
+      };
+      const anchor = docked.reduce((sum, it) => sum + this.posOf(it.h).y, 0) / docked.length;
+      const sizes = docked.map((it) => it.size);
+      const colW = Math.max(...sizes.map((z) => z.w));
+      const colH = sizes.reduce((a, z) => a + z.h, 0) + gap * (docked.length - 1);
+      const rowW = sizes.reduce((a, z) => a + z.w, 0) + gap * (docked.length - 1);
+      const rowH = Math.max(...sizes.map((z) => z.h));
+      const layouts = [
+        { l: bounds.r - colW, w: colW, h: colH, col: true },
+        { l: bounds.r - rowW, w: rowW, h: rowH, col: false },
+      ];
+      let done = null;
+      for (const lay of layouts) {
+        if (lay.l < bounds.l) continue;
+        const { t, b } = band(lay.l, bounds.r);
+        if (b - t < lay.h) continue;
+        // as near the photo spot as the free band allows, nudged off any arrow or dot
+        const step = compact ? 24 : 32 * u;
+        let best = null;
+        for (const off of [0, -step, step, -2 * step, 2 * step, -3 * step, 3 * step]) {
+          const top = Math.min(Math.max(anchor - lay.h / 2 + off, t), b - lay.h);
+          const r = { l: lay.l, r: bounds.r, t: top, b: top + lay.h };
+          let cost = 0;
+          for (const n of navRects) cost += overlap(r, n) * 2;
+          for (const d of dots) cost += overlap(r, d);
+          if (!best || cost < best.cost) best = { top, cost };
+          if (!cost) break;
+        }
+        done = { ...lay, top: best.top };
+        break;
+      }
+      let cx = done ? bounds.r : 0, cy = done ? done.top : 0;
+      // a row fills from the right edge, so walk it backwards to keep the first card on the left
+      for (const it of done && !done.col ? [...docked].reverse() : docked) {
+        it.el.classList.toggle('is-out', !done);
+        if (!done) continue;
+        const { w, h } = it.size;
+        const r = done.col
+          ? { l: bounds.r - w, r: bounds.r, t: cy, b: cy + h }
+          : { l: cx - w, r: cx, t: done.top + (done.h - h) / 2, b: done.top + (done.h + h) / 2 };
+        if (done.col) cy += h + gap; else cx -= w + gap;
+        it.el.style.transform = `translate3d(${(r.l + r.r) / 2}px, ${(r.t + r.b) / 2}px, 0)`;
+        placed.push(r);
+      }
+    }
+
+    // ---- other view cards (placed before info pills, so they win on phones) ----
     for (const it of this.items) {
-      if (it.kind !== 'view') continue;
+      if (it.kind !== 'view' || docked.includes(it)) continue;
       const p = this.posOf(it.h);
-      // "dock": "right" pins a card to the right edge of the screen (only its height follows the photo)
-      const dock = it.h.dock === 'right' && !this.editing;
-      if (dock) p.x = W;
       const { w, h } = it.size;
       const step = (compact ? 36 : 44 * u);
       // slide sideways to stay on screen while its anchor point is in view
       const onScreen = p.x >= 0 && p.x <= W;
       const shift = onScreen && !this.editing ? Math.min(Math.max(p.x - w / 2, bounds.l), bounds.r - w) - (p.x - w / 2) : 0;
+      // nearest free spot: straight up or down first, then a little to either side
+      const moves = [];
+      for (const dx of [0, w * 0.6, -w * 0.6]) for (const dy of [0, -step, step, -2 * step, 2 * step]) moves.push([dx, dy]);
+      moves.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
       let best = null;
-      for (const dy of [0, -step, step, -2 * step, 2 * step]) {
-        const l = p.x - w / 2 + shift;
+      for (const [dx, dy] of moves) {
+        const l = p.x - w / 2 + shift + dx;
         const r = { l, r: l + w, t: p.y + dy - h / 2, b: p.y + dy + h / 2 };
         if (!this.editing && (r.l < bounds.l || r.r > bounds.r || r.t < bounds.t || r.b > bounds.b)) continue;
         let cost = 0;
@@ -295,15 +405,14 @@ export class Hotspots {
         for (const q of placed) cost += overlap(r, q) * 4;
         for (const n of navRects) cost += overlap(r, n) * 2;
         for (const d of dots) cost += overlap(r, d);
-        if (!best || cost < best.cost) best = { r, dy, cost };
+        if (!best || cost < best.cost) best = { r, dx, dy, cost };
         if (cost === 0 || this.editing) break;
       }
-      // docked cards are shortcuts, not object labels: they don't use up the phone card limit
-      const ok = this.editing || (best && best.cost < w * h * 0.04 && (dock || shown < maxCards));
+      const ok = this.editing || (best && best.cost < w * h * 0.04 && shown < maxCards);
       it.el.classList.toggle('is-out', !ok);
-      it.el.style.transform = `translate3d(${p.x + shift}px, ${p.y + (best?.dy || 0)}px, 0)`;
+      it.el.style.transform = `translate3d(${p.x + shift + (best?.dx || 0)}px, ${p.y + (best?.dy || 0)}px, 0)`;
       if (!ok) continue;
-      if (!dock) shown++;
+      shown++;
       placed.push(best.r);
     }
 
