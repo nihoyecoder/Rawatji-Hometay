@@ -77,6 +77,8 @@
       "hotspots": [
         { "type": "nav", "x": 61.5, "y": 73, "target": "staircase", "label": "Enter the house", "rotate": -25, "scale": 0.8 },
         { "type": "nav", "x": 30, "y": 84, "target": "outside", "label": "Back to the gate", "rotate": 200 },
+        { "type": "view", "x": 90, "y": 56, "target": "basic-room", "label": "Basic Room", "dock": "right" },
+        { "type": "view", "x": 90, "y": 68, "target": "double-room", "label": "Double Room", "dock": "right" },
         {
           "type": "info", "x": 49, "y": 51, "label": "Carport", "title": "Covered carport",
           "text": "Covered parking inside the gated courtyard, right by the main door.",
@@ -97,12 +99,12 @@
       "description": "Ground-floor hall with a washbasin and stairs to the upper floor.",
       "floor": "ground",
       "image": "staircase",
-      "focus": { "x": 50, "y": 55 },
+      "focus": { "x": 50, "y": 62 },
       "map": { "x": 126, "y": 62, "dir": -10 },
       "hotspots": [
         { "type": "nav", "x": 37, "y": 77, "target": "hall", "label": "Upstairs", "rotate": 0, "scale": 0.9 },
-        { "type": "nav", "x": 51.5, "y": 64, "target": "parking", "label": "Back to parking", "rotate": 0, "scale": 0.55 },
-        { "type": "nav", "x": 72, "y": 82, "target": "basic-room", "label": "Basic Room", "rotate": 90, "scale": 0.9 },
+        { "type": "nav", "x": 51.5, "y": 64, "target": "basic-room", "label": "Basic Room", "rotate": 0, "scale": 0.55 },
+        { "type": "nav", "x": 55, "y": 88, "target": "parking", "label": "Back to parking", "rotate": 180, "scale": 0.9 },
         {
           "type": "info", "x": 80, "y": 40, "label": "Washbasin", "title": "Washbasin & mirror",
           "text": "A washbasin with mirror and hand wash in the ground-floor hall.",
@@ -248,7 +250,7 @@
       "map": { "x": 92, "y": 122, "dir": 35 },
       "hotspots": [
         { "type": "nav", "x": 27, "y": 80, "target": "double-room", "label": "Double Bed Room", "rotate": -5 },
-        { "type": "nav", "x": 44, "y": 78, "target": "kitchen", "label": "Kitchen", "rotate": 0, "scale": 0.9 },
+        { "type": "nav", "x": 16, "y": 87, "target": "kitchen", "label": "Kitchen", "rotate": -90, "scale": 0.9 },
         { "type": "nav", "x": 66, "y": 87, "target": "staircase", "label": "Downstairs", "rotate": 180 },
         {
           "type": "info", "x": 78, "y": 66, "label": "Dining", "title": "Dining table",
@@ -273,7 +275,7 @@
       "focus": { "x": 50, "y": 55 },
       "map": { "x": 96, "y": 58, "dir": -50 },
       "hotspots": [
-        { "type": "nav", "x": 41, "y": 70, "target": "double-bathroom", "label": "Enter bathroom", "rotate": -140, "scale": 0.8 },
+        { "type": "nav", "x": 89, "y": 87, "target": "double-bathroom", "label": "Enter bathroom", "rotate": 90, "scale": 0.9 },
         { "type": "nav", "x": 33, "y": 87, "target": "hall", "label": "Back to hall", "rotate": 180 },
         { "type": "view", "x": 58, "y": 76, "target": "double-room-bed-view", "label": "View from bed" },
         {
@@ -319,13 +321,14 @@
       "parent": "double-room",
       "title": "Double Bed Room – view from bed",
       "short": "Double Room · bed view",
-      "description": "The view from the bed: TV, work desk, wardrobe and the door.",
+      "description": "The view from the bed: TV, work desk, wardrobe and the bathroom door.",
       "floor": "upper",
       "image": "double-room-bed-view",
       "focus": { "x": 50, "y": 62 },
       "map": { "x": 96, "y": 58, "dir": 130 },
       "hotspots": [
         { "type": "nav", "x": 50, "y": 93, "target": "double-room", "label": "Back to room", "rotate": 180, "scale": 0.9 },
+        { "type": "nav", "x": 19, "y": 83, "target": "double-bathroom", "label": "Enter bathroom", "rotate": -90, "scale": 0.8 },
         {
           "type": "info", "x": 44.5, "y": 55.5, "label": "TV", "title": "Wall-mounted TV",
           "text": "A wall-mounted TV with a set-top box, facing the bed.",
@@ -357,8 +360,8 @@
           "cardSide": "left", "cardDy": -50
         },
         {
-          "type": "info", "x": 9, "y": 62, "label": "Door", "title": "Wooden door",
-          "text": "A solid wooden door.",
+          "type": "info", "x": 9, "y": 62, "label": "Bathroom door", "title": "Bathroom door",
+          "text": "The wooden door to the bathroom.",
           "closeup": { "crop": { "x": 0, "y": 25, "w": 22, "h": 65 } },
           "cardSide": "right", "cardDy": -50
         }

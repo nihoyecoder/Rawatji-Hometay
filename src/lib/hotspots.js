@@ -155,12 +155,14 @@ export class Hotspots {
     const tag = el('span', 'nav__label glass', label);
     tag.setAttribute('aria-hidden', 'true');
     root.append(btn, tag);
+    const item = { kind: 'nav', h, el: root, btn };
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       if (root.dataset.dragged) return;
-      this.onNav(h, { x: this.posOf(h).x, y: this.posOf(h).y });
+      // where the marker is drawn (it may have slid in from its spot)
+      this.onNav(h, { x: item.x ?? this.posOf(h).x, y: item.y ?? this.posOf(h).y });
     });
-    return { kind: 'nav', h, el: root, btn };
+    return item;
   }
 
   posOf(h) {
@@ -211,21 +213,49 @@ export class Hotspots {
       const lw = Math.max(nw, it.size.lw);
       const extra = it.size.lh + (compact ? 6 : 8 * u);
       let y = p.y;
-      const rectAt = (yy) => ({ l: p.x - lw / 2, r: p.x + lw / 2, t: yy - nh / 2, b: yy + nh / 2 + extra });
+      let x = p.x;
+      const reach = Math.max(H * 0.22, 120); // how far a marker may move from its spot
+      let clashOut = false;
       if (!this.editing) {
-        // keep floor arrows above the bottom panels and inside the frame
+        // slide a marker whose spot is on screen fully into view; a side arrow ("<" or ">")
+        // whose spot is off screen in the direction it points sticks to that edge instead,
+        // so narrow phones still show "this way"
+        const r = ((((it.h.rotate ?? 0) % 360) + 540) % 360) - 180;
+        const side = Math.abs(r) > 30 && Math.abs(r) < 150 ? Math.sign(r) : 0;
+        if ((p.x >= 0 && p.x <= W) || (side > 0 && p.x > W) || (side < 0 && p.x < 0)) {
+          x = Math.min(Math.max(p.x, bounds.l + lw / 2), bounds.r - lw / 2);
+        }
+      }
+      const rectAt = (yy, xx = x) => ({ l: xx - lw / 2, r: xx + lw / 2, t: yy - nh / 2, b: yy + nh / 2 + extra });
+      if (!this.editing) {
+        // keep floor arrows inside the frame, then above the bottom panels (in that order,
+        // so pulling an arrow up from below the frame can't park it behind the Book bar)
+        if (y + nh / 2 + extra > H - 6) y = H - 6 - nh / 2 - extra;
         for (let i = 0; i < 3; i++) {
           const hit = obstacles.find((o) => o.bottom && overlap(rectAt(y), o) > 0);
           if (!hit) break;
           y = hit.t - nh / 2 - extra - 6;
         }
-        if (y + nh / 2 + extra > H - 6) y = H - 6 - nh / 2 - extra;
+        // don't cover an arrow placed earlier (e.g. a side arrow pinned to the edge):
+        // step a little sideways, or below or above it; with no room, hide it instead
+        const clash = navRects.find((n) => overlap(rectAt(y), n) > nw * nh * 0.1);
+        if (clash) {
+          const free = ([xx, yy]) => yy - nh / 2 >= 6 && yy + nh / 2 + extra <= H - 6 && Math.abs(yy - p.y) <= reach &&
+            xx - lw / 2 >= bounds.l && xx + lw / 2 <= bounds.r && Math.abs(xx - x) <= lw * 0.6 &&
+            !navRects.some((n) => overlap(rectAt(yy, xx), n) > 0) &&
+            !obstacles.some((o) => overlap(rectAt(yy, xx), o) > 0);
+          const alt = [[clash.l - lw / 2 - 4, y], [clash.r + lw / 2 + 4, y],
+            [x, clash.b + nh / 2 + 4], [x, clash.t - nh / 2 - extra - 4]].find(free);
+          if (alt) [x, y] = alt;
+          else clashOut = true;
+        }
       }
-      const out = p.x < -nw / 4 || p.x > W + nw / 4 || y < nh / 2 || Math.abs(y - p.y) > H * 0.22 ||
+      const out = clashOut || x < -nw / 4 || x > W + nw / 4 || y < nh / 2 || Math.abs(y - p.y) > reach ||
         (!this.editing && obstacles.some((o) => !o.bottom && overlap(rectAt(y), o) > nw * nh * 0.25));
-      it.el.style.transform = `translate3d(${p.x}px, ${y}px, 0)`;
+      it.el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       it.el.style.setProperty('--k', k);
       it.el.classList.toggle('is-out', out);
+      it.x = x;
       it.y = y;
       if (!out) navRects.push(rectAt(y));
     }
@@ -247,6 +277,9 @@ export class Hotspots {
     for (const it of this.items) {
       if (it.kind !== 'view') continue;
       const p = this.posOf(it.h);
+      // "dock": "right" pins a card to the right edge of the screen (only its height follows the photo)
+      const dock = it.h.dock === 'right' && !this.editing;
+      if (dock) p.x = W;
       const { w, h } = it.size;
       const step = (compact ? 36 : 44 * u);
       // slide sideways to stay on screen while its anchor point is in view
@@ -259,16 +292,18 @@ export class Hotspots {
         if (!this.editing && (r.l < bounds.l || r.r > bounds.r || r.t < bounds.t || r.b > bounds.b)) continue;
         let cost = 0;
         for (const o of obstacles) cost += overlap(r, o) * 4;
+        for (const q of placed) cost += overlap(r, q) * 4;
         for (const n of navRects) cost += overlap(r, n) * 2;
         for (const d of dots) cost += overlap(r, d);
         if (!best || cost < best.cost) best = { r, dy, cost };
         if (cost === 0 || this.editing) break;
       }
-      const ok = this.editing || (best && best.cost < w * h * 0.04 && shown < maxCards);
+      // docked cards are shortcuts, not object labels: they don't use up the phone card limit
+      const ok = this.editing || (best && best.cost < w * h * 0.04 && (dock || shown < maxCards));
       it.el.classList.toggle('is-out', !ok);
       it.el.style.transform = `translate3d(${p.x + shift}px, ${p.y + (best?.dy || 0)}px, 0)`;
       if (!ok) continue;
-      shown++;
+      if (!dock) shown++;
       placed.push(best.r);
     }
 
