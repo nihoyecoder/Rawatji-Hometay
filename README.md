@@ -121,7 +121,7 @@ Add `?edit=1` to the address, for example http://localhost:5173/?edit=1#scene=ha
 
 ## Using the tour
 
-Drag to look around. Zoom with the slider or the mouse wheel; on phones, pinch or double-tap. Tap a floor arrow or a view card to move, and an object pill to see a close-up. The menu at the top right jumps to any scene, **Details** (on phones) shows the room description, and **Hide UI** leaves just the photo.
+Drag to look around. Zoom with the slider or the mouse wheel; on phones, pinch or double-tap. Tap a floor arrow or a view card to move, and an object pill to see a close-up. The menu at the top right jumps to any scene, on phones the **˅** button shows the room description, and **Hide UI** (the eye on phones) leaves just the photo.
 
 Keyboard: ← / → previous or next scene, ↑ / ↓ or + / − zoom, 0 resets the zoom, H hides or shows the UI, Esc closes things.
 
