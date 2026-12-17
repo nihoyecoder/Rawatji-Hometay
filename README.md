@@ -1,6 +1,6 @@
 # Rawat Ji Homestay – Virtual Walkthrough
 
-A photo-based virtual tour of Rawat Ji Homestay, a family-run homestay in Uttarakhand. Guests walk from the gate through the courtyard, the entrance hallway, the stair hall, the upstairs hall, the rooms and bathrooms (including the premium Hill View Room), the terrace and the rooftop machan. They can tap objects for close-ups, then book on WhatsApp or by phone (6377746637).
+A photo-based virtual tour of Rawat Ji Homestay, a family-run homestay in Uttarakhand. Guests walk from the gate through the courtyard, the entrance hallway, the stair hall, the two parts of the upstairs hall, the kitchen, the rooms and bathrooms (including the premium Hill View Room), the rooftop and the machan. They can tap objects for close-ups, then book on WhatsApp or by phone (6377746637).
 
 Live site, once GitHub Pages is switched on (see [Publishing](#publishing-on-github-pages)): https://nihoyecoder.github.io/Rawatji-Hometay/
 
@@ -148,7 +148,7 @@ The site is built for the address `/<repository name>/`. With a custom domain, s
 
 ## Still to confirm
 
-- **Terrace and rooftop.** The arrows between the Upstairs Hall, the Terrace, the rooftop stairs and the machan sit in likely places. Which of the terrace doors is the Hill View Room's is not confirmed: its arrow is in front of the doors.
+- **Rooftop.** The arrows from Upstairs Hall 2 to the rooftop stairs and up to the machan sit in likely places. (Upstairs Hall 2 is the scene with id `terrace`, so older links still work.)
 - **Bathroom doors.** The exact spots of the bathroom doors in the Basic Room and the Double Bed Room are not confirmed. Their arrows sit in likely places.
 - **Floor plans.** The mini-map plans are simple sketches, not measured drawings, and the scene positions on them are approximate. Replace `floors[].plan` and each scene's `map` when you have a real plan.
 

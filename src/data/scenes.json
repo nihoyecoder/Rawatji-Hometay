@@ -115,7 +115,7 @@
       "hotspots": [
         { "type": "nav", "x": 63, "y": 83, "target": "basic-room", "label": "Basic Room", "rotate": -90, "scale": 0.9 },
         { "type": "nav", "x": 76, "y": 69, "target": "staircase", "label": "Staircase", "rotate": 0, "scale": 0.75 },
-        { "type": "nav", "x": 86, "y": 88, "target": "parking", "label": "Back to parking", "rotate": 180, "scale": 0.9 },
+        { "type": "nav", "x": 25, "y": 84, "target": "parking", "label": "Back to parking", "rotate": 180, "scale": 0.9 },
         {
           "type": "info", "x": 18, "y": 24, "label": "Welcome board",
           "text": "The welcome board by the entrance shows the check-out time and the room tariff.",
@@ -290,8 +290,9 @@
       "hotspots": [
         { "type": "nav", "x": 27, "y": 80, "target": "double-room", "label": "Double Bed Room", "rotate": -5 },
         { "type": "nav", "x": 16, "y": 87, "target": "kitchen", "label": "Kitchen", "rotate": -90, "scale": 0.9 },
+        { "type": "nav", "x": 47, "y": 76, "target": "hillview-room", "label": "Hill View Room", "rotate": 0, "scale": 0.8 },
         { "type": "nav", "x": 66, "y": 87, "target": "staircase", "label": "Downstairs", "rotate": 180 },
-        { "type": "nav", "x": 94, "y": 84, "target": "terrace", "label": "Terrace", "rotate": 90, "scale": 0.85 },
+        { "type": "nav", "x": 66, "y": 50, "target": "terrace", "label": "Upstairs Hall 2", "rotate": 90, "scale": 0.85 },
         {
           "type": "info", "x": 78, "y": 66, "label": "Dining", "title": "Dining table",
           "text": "A dining table with chairs in the open hall, beside the terrace.",
@@ -303,6 +304,34 @@
           "text": "Hills and treetops are in view from the upstairs hall.",
           "closeup": { "crop": { "x": 73, "y": 39, "w": 27, "h": 21 } },
           "cardSide": "left", "cardDy": -70
+        }
+      ]
+    },
+    {
+      "id": "terrace",
+      "title": "Upstairs Hall 2",
+      "description": "More of the upstairs hall, with a dining table by the open rooftop.",
+      "floor": "upper",
+      "group": "inside",
+      "image": "terrace-corner",
+      "focus": { "x": 58, "y": 55 },
+      "map": { "x": 196, "y": 104, "dir": 20 },
+      "hotspots": [
+        { "type": "nav", "x": 76, "y": 74, "target": "hillview-room", "label": "Hill View Room", "rotate": 90, "scale": 0.85 },
+        { "type": "nav", "x": 74, "y": 52, "target": "kitchen", "label": "Kitchen", "rotate": 0, "scale": 0.6 },
+        { "type": "nav", "x": 21, "y": 63, "target": "rooftop-stairs", "label": "Rooftop stairs", "rotate": 0, "scale": 0.85 },
+        { "type": "nav", "x": 66, "y": 92, "target": "hall", "label": "Back to hall", "rotate": 180, "scale": 0.9 },
+        {
+          "type": "info", "x": 48, "y": 55, "label": "Dining table",
+          "text": "A marble-top dining table with four chairs, beside the open rooftop.",
+          "closeup": { "crop": { "x": 22, "y": 34, "w": 46, "h": 62 } },
+          "cardSide": "left", "cardDy": -60
+        },
+        {
+          "type": "info", "x": 77, "y": 42, "label": "Room doors",
+          "text": "The kitchen door and room doors open onto this part of the hall.",
+          "closeup": { "crop": { "x": 66, "y": 18, "w": 30, "h": 52 } },
+          "cardSide": "left", "cardDy": -50
         }
       ]
     },
@@ -477,33 +506,6 @@
       ]
     },
     {
-      "id": "terrace",
-      "title": "Terrace",
-      "description": "A covered terrace with a dining table, beside the open rooftop. Room doors open onto it.",
-      "floor": "upper",
-      "group": "terrace",
-      "image": "terrace-corner",
-      "focus": { "x": 58, "y": 55 },
-      "map": { "x": 196, "y": 104, "dir": 20 },
-      "hotspots": [
-        { "type": "nav", "x": 75, "y": 61, "target": "hillview-room", "label": "Hill View Room", "rotate": 0, "scale": 0.7 },
-        { "type": "nav", "x": 21, "y": 63, "target": "rooftop-stairs", "label": "Rooftop stairs", "rotate": -90, "scale": 0.85 },
-        { "type": "nav", "x": 66, "y": 92, "target": "hall", "label": "Back to hall", "rotate": 180, "scale": 0.9 },
-        {
-          "type": "info", "x": 48, "y": 55, "label": "Dining table",
-          "text": "A marble-top dining table with four chairs on the covered terrace.",
-          "closeup": { "crop": { "x": 22, "y": 34, "w": 46, "h": 62 } },
-          "cardSide": "left", "cardDy": -60
-        },
-        {
-          "type": "info", "x": 77, "y": 42, "label": "Room doors",
-          "text": "Room doors open straight onto the terrace. One of them is the Hill View Room's.",
-          "closeup": { "crop": { "x": 66, "y": 18, "w": 30, "h": 52 } },
-          "cardSide": "left", "cardDy": -50
-        }
-      ]
-    },
-    {
       "id": "rooftop-stairs",
       "title": "Rooftop stairs",
       "description": "The open rooftop, with a metal staircase up to the machan.",
@@ -514,7 +516,7 @@
       "map": { "x": 212, "y": 122, "dir": 0 },
       "hotspots": [
         { "type": "nav", "x": 67, "y": 88, "target": "machan", "label": "Up to the machan", "rotate": 0, "scale": 0.9 },
-        { "type": "nav", "x": 16, "y": 84, "target": "terrace", "label": "Back to terrace", "rotate": -90, "scale": 0.9 }
+        { "type": "nav", "x": 16, "y": 84, "target": "terrace", "label": "Back inside", "rotate": -90, "scale": 0.9 }
       ]
     },
     {
@@ -567,10 +569,10 @@
       "focus": { "x": 40, "y": 54 },
       "map": { "x": 200, "y": 48, "dir": -40 },
       "hotspots": [
-        { "type": "nav", "x": 29, "y": 92, "target": "terrace", "label": "Back to terrace", "rotate": 180, "scale": 0.9 },
+        { "type": "nav", "x": 29, "y": 92, "target": "hall", "label": "Back to hall", "rotate": 180, "scale": 0.9 },
         { "type": "view", "x": 31, "y": 74, "target": "hillview-bed-view", "label": "View from bed" },
         { "type": "view", "x": 53, "y": 52, "target": "hillview-window-view", "label": "Window view" },
-        { "type": "view", "x": 84, "y": 84, "target": "hillview-corner", "label": "Corner view" },
+        { "type": "view", "x": 34, "y": 52, "target": "hillview-corner", "label": "Corner view" },
         {
           "type": "info", "x": 25, "y": 62, "label": "King bed", "title": "King-size bed",
           "text": "A king-size bed with white linen, pillows and cushions.",
