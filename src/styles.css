@@ -340,6 +340,28 @@ svg { display: block; }
 .menu__item.is-sub { padding-left: calc(30 * var(--u)); font-weight: 400; font-size: calc(15 * var(--u)); }
 .menu__bullet { width: calc(6 * var(--u)); height: calc(6 * var(--u)); border-radius: 50%; background: currentColor; opacity: 0.5; flex: none; }
 .menu__item[aria-current='true'] .menu__bullet { opacity: 1; }
+.menu__name { min-width: 0; }
+
+/* small tag such as "Premium" (menu item and room card): white on glass, ink on white */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: calc(20 * var(--u));
+  padding: 0 calc(8 * var(--u));
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.92);
+  color: var(--ink);
+  font-size: calc(10.5 * var(--u));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+.menu__badge { margin-left: auto; }
+.menu__item[aria-current='true'] .badge { background: var(--ink); color: #fff; }
+.info__badge { position: relative; top: calc(-5 * var(--u)); margin-left: calc(2 * var(--u)); }
 
 /* ---------- Zoom (left) ---------- */
 .zoom {

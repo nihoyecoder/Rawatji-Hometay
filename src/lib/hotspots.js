@@ -9,7 +9,7 @@
  * Everything is positioned from image % → screen px on every pan/zoom, and a
  * small layout pass keeps cards inside the frame and clear of the UI panels
  * (flipping side / direction when needed). On phones at most 2 cards show,
- * view cards first.
+ * view cards first (a room's view cards may use up to 3).
  */
 
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -262,8 +262,9 @@ export class Hotspots {
           for (let i = 0; i < 3; i++) {
             const hit = obstacles.find((o) => o.bottom && overlap(rectAt(y), o) > 0);
             if (!hit) break;
-            // a short step sideways keeps the arrow on its floor spot; otherwise lift it above the panel
-            const aside = [hit.l - lw / 2 - 6, hit.r + lw / 2 + 6]
+            // a short step sideways keeps the arrow on its floor spot; otherwise lift it above the panel.
+            // Every bottom panel's edges count: on phones "Book" and "Call" are separate buttons.
+            const aside = obstacles.filter((o) => o.bottom).flatMap((o) => [o.l - lw / 2 - 6, o.r + lw / 2 + 6])
               .filter((xx) => Math.abs(xx - x) <= lw * 0.6 && xx - lw / 2 >= bounds.l && xx + lw / 2 <= bounds.r &&
                 !obstacles.some((o) => overlap(rectAt(y, xx), o) > 0))
               .sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0];
@@ -317,9 +318,12 @@ export class Hotspots {
         !obstacles.some((o) => inside(it.p, o, dotPad));
     }
     const dots = infos.filter((it) => it.visible).map((it) => ({ l: it.p.x - 8, r: it.p.x + 8, t: it.p.y - 8, b: it.p.y + 8, it }));
+    // phones: at most 2 cards in all, except that a room's view cards ("View from bed",
+    // "Window view", …) may use up to 3, so every view of the room stays one tap away
     const maxCards = compact ? 2 : Infinity;
+    const maxViews = compact ? 3 : Infinity;
     const placed = [];
-    let shown = 0;
+    let shown = 0, views = 0;
 
     // ---- docked room cards ("dock": "right"): a column at the right edge of the screen,
     // or a row when a column doesn't fit (landscape phones). They are shortcuts, not
@@ -408,11 +412,12 @@ export class Hotspots {
         if (!best || cost < best.cost) best = { r, dx, dy, cost };
         if (cost === 0 || this.editing) break;
       }
-      const ok = this.editing || (best && best.cost < w * h * 0.04 && shown < maxCards);
+      const ok = this.editing || (best && best.cost < w * h * 0.04 && views < maxViews);
       it.el.classList.toggle('is-out', !ok);
       it.el.style.transform = `translate3d(${p.x + shift + (best?.dx || 0)}px, ${p.y + (best?.dy || 0)}px, 0)`;
       if (!ok) continue;
       shown++;
+      views++;
       placed.push(best.r);
     }
 

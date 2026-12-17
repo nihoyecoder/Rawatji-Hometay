@@ -5,24 +5,35 @@ import { closeupOf, fitCrop } from './data.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-/* ---------- Scene menu (dropdown grouped by floor) ---------- */
+/**
+ * Menu sections: the "groups" of scenes.json (Outside, Inside, Rooms, …) when there are any,
+ * else one per floor. A scene that fits none is listed at the end, so nothing goes missing.
+ */
+function menuSections(tour) {
+  const sections = tour.groups.length
+    ? tour.groups.map((g) => ({ id: g.id, label: g.label || g.id, scenes: tour.scenes.filter((s) => s.group === g.id) }))
+    : tour.floors.map((f) => ({ id: f.id, label: f.label || f.id, scenes: tour.scenes.filter((s) => s.floor === f.id) }));
+  const listed = new Set(sections.flatMap((x) => x.scenes));
+  const rest = tour.scenes.filter((s) => !listed.has(s));
+  if (rest.length) sections.push({ id: 'more', label: sections.length ? 'More' : 'Rooms', scenes: rest });
+  return sections.filter((x) => x.scenes.length);
+}
+
+/* ---------- Scene menu (dropdown in sections) ---------- */
 export function createMenu({ button, menu, tour, onPick, onToggle }) {
   const items = [];
-  const groups = tour.floors.length ? tour.floors : [{ id: undefined, label: 'Rooms' }];
-  for (const f of groups) {
-    const scenes = tour.scenes.filter((s) => s.floor === f.id || (!f.id && !s.floor));
-    if (!scenes.length) continue;
+  for (const sec of menuSections(tour)) {
     const g = document.createElement('div');
     g.className = 'menu__group';
     g.setAttribute('role', 'group');
-    const hid = `menu-h-${f.id || 'all'}`;
+    const hid = `menu-h-${sec.id}`;
     g.setAttribute('aria-labelledby', hid);
     const h = document.createElement('p');
     h.className = 'menu__heading';
     h.id = hid;
-    h.textContent = f.label || f.id;
+    h.textContent = sec.label;
     g.append(h);
-    for (const s of scenes) {
+    for (const s of sec.scenes) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'menu__item' + (s.parent && tour.byId.has(s.parent) ? ' is-sub' : '');
@@ -30,7 +41,17 @@ export function createMenu({ button, menu, tour, onPick, onToggle }) {
       b.dataset.id = s.id;
       const dot = document.createElement('span');
       dot.className = 'menu__bullet';
-      b.append(dot, document.createTextNode(s.title));
+      const name = document.createElement('span');
+      name.className = 'menu__name';
+      name.textContent = s.short || s.title; // "short" keeps long names on one line
+      b.append(dot, name);
+      if (s.badge) {
+        // e.g. "Premium" on the Hill View Room
+        const badge = document.createElement('span');
+        badge.className = 'badge menu__badge';
+        badge.textContent = s.badge;
+        b.append(badge);
+      }
       b.addEventListener('click', () => {
         close();
         onPick(s.id);

@@ -46,15 +46,21 @@ export function buildTour(raw, photos, base = '/') {
     console.info(`[tour] hidden until their photos are added to /images: ${hidden.join(', ')}`);
   }
 
+  const rawById = new Map((raw.scenes || []).map((s) => [s.id, s]));
   for (const scene of scenes) {
     // arrows and view cards to scenes without a photo yet are left out
     scene.hotspots = (scene.raw.hotspots || []).filter((h) => (h.type !== 'nav' && h.type !== 'view') || byId.has(h.target));
+    // menu section: the scene's own "group", else its room's (bathrooms and second views sit with their room)
+    scene.group = scene.raw.group || rawById.get(scene.raw.parent)?.group;
   }
+
+  // menu sections, in this order; without "groups" the menu is split by floor
+  const groups = (raw.groups || []).filter((g) => g && g.id);
 
   const start = byId.has(raw.start) ? raw.start : scenes[0]?.id;
   const floorOf = (id) => floors.find((f) => f.id === id);
   const features = { minimap: true, ...(raw.features || {}) };
-  return { raw, property: raw.property || {}, features, floors, scenes, byId, start, floorOf, resolve };
+  return { raw, property: raw.property || {}, features, floors, groups, scenes, byId, start, floorOf, resolve };
 }
 
 /**

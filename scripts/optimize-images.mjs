@@ -121,6 +121,8 @@ function validateScenes(data, photoKeys) {
   }
   const ids = new Set();
   const floorIds = new Set((data.floors || []).map((f) => f.id));
+  const groupIds = new Set((data.groups || []).map((g) => g && g.id));
+  const byId = new Map(data.scenes.map((s) => [s.id, s]));
   for (const s of data.scenes) {
     if (!s.id) { errors.push('a scene is missing its "id"'); continue; }
     if (ids.has(s.id)) errors.push(`duplicate scene id "${s.id}"`);
@@ -130,6 +132,12 @@ function validateScenes(data, photoKeys) {
     const where = `scene "${s.id}"`;
     if (!s.title) warnings.push(`${where}: no "title"`);
     if (s.floor && floorIds.size && !floorIds.has(s.floor)) warnings.push(`${where}: unknown floor "${s.floor}"`);
+    if (s.parent && !ids.has(s.parent)) warnings.push(`${where}: parent "${s.parent}" is not a scene id`);
+    const group = s.group || byId.get(s.parent)?.group;
+    if (groupIds.size && !groupIds.has(group)) {
+      warnings.push(`${where}: ${group ? `unknown group "${group}"` : 'no "group"'}, so the menu lists it under "More"`);
+    }
+    if (s.badge != null && typeof s.badge !== 'string') errors.push(`${where}: "badge" must be text, for example "Premium"`);
     if (!photoKeys.has(keyOf(s.image))) {
       warnings.push(`${where}: photo "${s.image}" not found in /images, so the scene is hidden for now`);
     }

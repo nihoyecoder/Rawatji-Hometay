@@ -1,6 +1,6 @@
 # Rawat Ji Homestay – Virtual Walkthrough
 
-A photo-based virtual tour of Rawat Ji Homestay, a family-run homestay in Uttarakhand. Guests walk from the gate through the courtyard, the stair hall, the upstairs hall, the rooms and the bathrooms. They can tap objects for close-ups, then book on WhatsApp or by phone (6377746637).
+A photo-based virtual tour of Rawat Ji Homestay, a family-run homestay in Uttarakhand. Guests walk from the gate through the courtyard, the entrance hallway, the stair hall, the upstairs hall, the rooms and bathrooms (including the premium Hill View Room), the terrace and the rooftop machan. They can tap objects for close-ups, then book on WhatsApp or by phone (6377746637).
 
 Live site, once GitHub Pages is switched on (see [Publishing](#publishing-on-github-pages)): https://nihoyecoder.github.io/Rawatji-Hometay/
 
@@ -28,7 +28,7 @@ Put the photos in `images/`. The file name without its extension is the photo's 
 - Your originals are never changed. The build writes a compressed WebP copy of each photo (at most 1600 px wide) to `public/photos/`. It also writes `src/data/photos.generated.json`, which holds each photo's size, a blurred placeholder and a glass tint. Both are generated, so they are not committed to git.
 - Show the rooms as they are. Don't add fake views or objects to the photos.
 
-**Photos still missing:** `terrace`, `field-view` and `basic-room-2`. Their scenes are kept in `scenes.json` but stay hidden, and nothing links to them yet. When you add a photo, the scene appears in the menu; then add an arrow to it, for example in the Upstairs Hall: `{ "type": "nav", "x": 80, "y": 80, "target": "terrace", "label": "Terrace", "rotate": 35 }`.
+**Photos still missing:** `basic-room-2`. Its scene is kept in `scenes.json` but stays hidden, and nothing links to it yet. When you add the photo, the scene appears in the menu; then add an arrow or a view card to it, for example in the Basic Room: `{ "type": "view", "x": 40, "y": 70, "target": "basic-room-2", "label": "Second view" }`.
 
 ## Editing the tour: `src/data/scenes.json`
 
@@ -37,14 +37,17 @@ Everything the tour shows comes from this one file: texts, hotspots, floor plans
 - `property`: name, phone, WhatsApp number and the pre-filled WhatsApp message. In the message, `{scene}` becomes the scene the guest is looking at.
 - `start`: the scene the tour opens on.
 - `features`: switches. The floor-plan mini-map is off for now: set `features.minimap` to `true` to bring the floor plan back.
+- `groups`: the sections of the scene menu, in order: Outside, Inside, Rooms and Terrace. Each scene names its section in `group`. Bathrooms and second views (scenes with a `parent`) sit in their room's section on their own. Without `groups`, the menu is split by floor.
 - `floors`: one entry per floor. `plan` holds the mini-map drawing as SVG paths in a 240 × 150 box.
-- `scenes`: listed in tour order. The ← / → keys and the scene menu follow this order.
+- `scenes`: listed in tour order. The ← / → keys follow this order, and so does the scene menu within each section.
 
 | Scene field | Meaning |
 |---|---|
 | `id` | Unique name, also used in links: `…/#scene=hall` |
 | `title`, `description` | The card in the top-left corner |
-| `short` | Optional shorter name for the scene button, for long titles (for example `"Basic Room · bed view"`) |
+| `short` | Optional shorter name for the scene button and the menu, for long titles (for example `"Basic Room · bed view"`) |
+| `group` | The menu section, one of the `groups` ids. Not needed for scenes with a `parent`. |
+| `badge` | Optional small tag next to the name in the menu and on the room card, for example `"Premium"` |
 | `floor` | One of the floor ids |
 | `image` | Photo key from `images/` |
 | `parent` | Optional. Shows the scene indented under its room in the menu (bathrooms, second views). |
@@ -84,7 +87,7 @@ Hotspot positions are percentages of the photo: `x` from the left edge, `y` from
 { "type": "view", "x": 58, "y": 76, "target": "double-room-bed-view", "label": "View from bed" }
 ```
 
-It shows a small picture of the `target` scene with the label and an arrow, centred on `x`/`y`. On phones, view cards are shown before object pills.
+It shows a small picture of the `target` scene with the label and an arrow, centred on `x`/`y`. On phones, view cards are shown before object pills: up to three view cards, then object pills while fewer than two cards are showing. The Hill View Room uses three (View from bed, Window view and Corner view).
 
 Add `"dock": "right"` for a room shortcut: a larger card with the picture on top and the name below, kept at the right edge of the screen on every device. Several docked cards stack in a column (side by side on short landscape phones), placed around the average of their `y` values; `x` is not used. `text` adds an optional short second line. The Parking scene uses this:
 
@@ -92,28 +95,30 @@ Add `"dock": "right"` for a room shortcut: a larger card with the picture on top
 { "type": "view", "x": 90, "y": 46, "target": "basic-room", "label": "Basic Room", "text": "Two single beds", "dock": "right" }
 ```
 
-### Adding a room, for example a Hill View Deluxe Room
+### Adding a room, for example a Family Room
 
-1. Copy its photos into `images/`, for example `hill-view-room.jpg`.
+1. Copy its photos into `images/`, for example `family-room.jpg`.
 2. Add a scene to `scenes`, at the right place in the tour order:
 
    ```json
    {
-     "id": "hill-view-room",
-     "title": "Hill View Deluxe Room",
+     "id": "family-room",
+     "title": "Family Room",
      "description": "Write one or two honest sentences about the room.",
      "floor": "upper",
-     "image": "hill-view-room",
+     "group": "rooms",
+     "image": "family-room",
      "focus": { "x": 50, "y": 50 },
      "map": { "x": 150, "y": 110, "dir": 0 },
      "hotspots": [
-       { "type": "nav", "x": 50, "y": 86, "target": "hall", "label": "Back to hall", "rotate": 180 }
+       { "type": "nav", "x": 34, "y": 88, "target": "hall", "label": "Back to hall", "rotate": 180 }
      ]
    }
    ```
 
-3. In the scene you reach it from (for example `hall`), add an arrow with `"target": "hill-view-room"`.
-4. Place the arrows and hotspots with edit mode, described next.
+   Add `"badge": "Premium"` to mark it in the menu, as the Hill View Room is. For a second view of the room, such as the view from the bed, add a scene with `"parent": "family-room"` and link to it with a view card.
+3. In the scene you reach it from (for example `hall`), add an arrow with `"target": "family-room"`.
+4. Place the arrows and hotspots with edit mode, described next. Keep arrows out of the bottom middle of the photo where you can: the Book bar sits there on laptops, and an arrow behind it has to be lifted, or hidden if it would move too far.
 
 ## Edit mode: placing hotspots
 
@@ -143,7 +148,7 @@ The site is built for the address `/<repository name>/`. With a custom domain, s
 
 ## Still to confirm
 
-- **Basic Room door.** It is not yet known where the Basic Room door is in the ground-floor stair hall. The arrow currently points to the right at the bottom of the staircase photo.
+- **Terrace and rooftop.** The arrows between the Upstairs Hall, the Terrace, the rooftop stairs and the machan sit in likely places. Which of the terrace doors is the Hill View Room's is not confirmed: its arrow is in front of the doors.
 - **Bathroom doors.** The exact spots of the bathroom doors in the Basic Room and the Double Bed Room are not confirmed. Their arrows sit in likely places.
 - **Floor plans.** The mini-map plans are simple sketches, not measured drawings, and the scene positions on them are approximate. Replace `floors[].plan` and each scene's `map` when you have a real plan.
 

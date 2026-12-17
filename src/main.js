@@ -118,6 +118,12 @@ function setInfo(scene) {
   const info = $('info');
   const swap = () => {
     $('infoTitle').textContent = scene.title;
+    if (scene.badge) {
+      const badge = document.createElement('span');
+      badge.className = 'badge info__badge';
+      badge.textContent = scene.badge;
+      $('infoTitle').append(' ', badge);
+    }
     $('infoDesc').textContent = scene.description || '';
     $('infoDesc').hidden = !scene.description;
     info.classList.remove('is-swapping');
