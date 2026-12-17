@@ -6,7 +6,7 @@
     "whatsappText": "Hi! I'd like to book a stay at Rawat Ji Homestay. I was looking at the {scene} on your virtual tour."
   },
   "start": "outside",
-  "features": { "minimap": false },
+  "features": { "minimap": false, "closeups": false },
   "groups": [
     { "id": "outside", "label": "Outside" },
     { "id": "inside", "label": "Inside" },
@@ -228,15 +228,15 @@
       "description": "Attached bathroom with hot shower, washbasin and western toilet.",
       "floor": "ground",
       "image": "basic-bathroom",
-      "focus": { "x": 40, "y": 50 },
+      "focus": { "x": 40, "y": 52 },
       "map": { "x": 205, "y": 28, "dir": 0 },
       "hotspots": [
         { "type": "nav", "x": 32, "y": 88, "target": "basic-room", "label": "Back to room", "rotate": 180 },
         {
-          "type": "info", "x": 23, "y": 28, "label": "Shower", "title": "Rain shower",
+          "type": "info", "x": 20, "y": 52, "label": "Shower", "title": "Rain shower",
           "text": "Overhead rain shower with a hot and cold mixer tap.",
           "closeup": { "crop": { "x": 8, "y": 2, "w": 26, "h": 64 } },
-          "cardSide": "right", "cardDy": 20
+          "cardSide": "right", "cardDy": -50
         },
         {
           "type": "info", "x": 78, "y": 38, "label": "Washbasin", "title": "Washbasin & mirror",
@@ -379,7 +379,7 @@
           "cardSide": "right", "cardDy": -55
         },
         {
-          "type": "info", "x": 82, "y": 36, "label": "Windows", "title": "Windows & curtains",
+          "type": "info", "x": 78, "y": 44, "label": "Windows", "title": "Windows & curtains",
           "text": "Two large windows with sheer golden curtains for soft daylight.",
           "closeup": { "crop": { "x": 59, "y": 22, "w": 34, "h": 40 } },
           "cardSide": "left", "cardDy": -55
@@ -397,7 +397,7 @@
       "focus": { "x": 50, "y": 62 },
       "map": { "x": 96, "y": 58, "dir": 130 },
       "hotspots": [
-        { "type": "nav", "x": 50, "y": 93, "target": "double-room", "label": "Back to room", "rotate": 180, "scale": 0.9 },
+        { "type": "nav", "x": 66, "y": 93, "target": "double-room", "label": "Back to room", "rotate": 180, "scale": 0.9 },
         { "type": "nav", "x": 19, "y": 83, "target": "double-bathroom", "label": "Enter bathroom", "rotate": -90, "scale": 0.8 },
         {
           "type": "info", "x": 44.5, "y": 55.5, "label": "TV", "title": "Wall-mounted TV",
@@ -604,7 +604,7 @@
           "cardSide": "right", "cardDy": -40
         },
         {
-          "type": "info", "x": 43, "y": 25, "label": "LED mood ceiling",
+          "type": "info", "x": 43, "y": 28, "label": "LED mood ceiling",
           "text": "A carved jaali ceiling lit with multi-coloured LED lights.",
           "closeup": { "crop": { "x": 2, "y": 0, "w": 72, "h": 36 } },
           "cardSide": "right", "cardDy": 30

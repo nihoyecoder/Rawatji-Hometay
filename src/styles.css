@@ -105,9 +105,9 @@ svg { display: block; }
   position: absolute;
   left: 50%;
   top: 50%;
-  width: min(calc(100vw - 2 * var(--frame-m)), calc((100vh - 2 * var(--frame-m)) * 1.9));
+  width: min(calc(100vw - 2 * var(--frame-m)), calc((100vh - 2 * var(--frame-m)) * 2.4));
   height: calc(100vh - 2 * var(--frame-m));
-  width: min(calc(100vw - 2 * var(--frame-m)), calc((100dvh - 2 * var(--frame-m)) * 1.9));
+  width: min(calc(100vw - 2 * var(--frame-m)), calc((100dvh - 2 * var(--frame-m)) * 2.4));
   height: calc(100dvh - 2 * var(--frame-m));
   transform: translate(-50%, -50%);
   border-radius: var(--frame-r);
@@ -610,6 +610,19 @@ svg { display: block; }
 .hs.is-collapsed .hs__card,
 .hs.is-collapsed .hs__line { opacity: 0; pointer-events: none; }
 .hs.is-collapsed .hs__card { transform: scale(0.96); }
+/* plain labels (no close-ups): text only, nothing to tap, no pulse; a label without room
+   for its pill is left out instead of showing a lone dot */
+.hs--plain .hs__card,
+.hs--plain .hs__dot { pointer-events: none; }
+.hs--plain .hs__dot { animation: none; }
+.hs--plain.is-collapsed { opacity: 0; }
+.is-editing .hs--plain .hs__card,
+.is-editing .hs--plain .hs__dot { pointer-events: auto; }
+/* looking around (drag, pinch, wheel): labels and view cards step aside, arrows stay */
+.hotspots.is-looking .hs--info,
+.hotspots.is-looking .hs--view { opacity: 0; transition-duration: 0.15s; }
+.hotspots.is-looking .hs--info *,
+.hotspots.is-looking .hs--view * { pointer-events: none !important; }
 
 /* nav: frosted ellipse on the floor */
 .hs--nav { z-index: 1; }
@@ -630,9 +643,9 @@ svg { display: block; }
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: rgb(30 28 27 / 0.66);
-  -webkit-backdrop-filter: blur(6px) saturate(120%);
-  backdrop-filter: blur(6px) saturate(120%);
+  background: rgb(40 38 36 / 0.42);
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
+  backdrop-filter: blur(10px) saturate(130%);
   border: var(--bw) solid rgb(255 255 255 / 0.9);
   box-shadow: 0 0 0 0 rgb(255 255 255 / 0), inset 0 0 calc(10 * var(--u)) rgb(255 255 255 / 0.12);
   transition: box-shadow 0.3s ease, background-color 0.3s ease;
@@ -644,12 +657,12 @@ svg { display: block; }
   height: 100%;
   overflow: visible;
 }
-.nav__chev path { fill: #fff; filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.25)); }
+.nav__chev path { fill: #fff; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35)); }
 .nav:hover,
 .nav:focus-visible { transform: translate(-50%, -50%) scale(calc(var(--k, 1) * 1.06)); outline: none; }
 .nav:hover .nav__disc,
 .nav:focus-visible .nav__disc {
-  background: rgb(22 22 22 / 0.42);
+  background: rgb(30 30 30 / 0.3);
   box-shadow: 0 0 calc(26 * var(--u)) calc(4 * var(--u)) rgb(255 255 255 / 0.55), inset 0 0 calc(14 * var(--u)) rgb(255 255 255 / 0.3);
 }
 .nav__label {

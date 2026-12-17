@@ -69,6 +69,9 @@ const viewer = new Viewer(stage, {
     zoom.update();
   },
   onInteract: () => dismissHint(),
+  // while the guest looks around, object labels and view cards fade out so the room shows
+  // clearly; they come back a moment after the photo stops (arrows stay)
+  onLook: (on) => $('hotspots').classList.toggle('is-looking', on && !hotspots.editing),
 });
 
 const hotspots = new Hotspots($('hotspots'), {

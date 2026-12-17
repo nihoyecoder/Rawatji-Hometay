@@ -1,7 +1,8 @@
 /**
  * Hotspots layer.
  *
- *  info → white dot + elbow connector + compact glass pill with the label.
+ *  info → white dot + elbow connector + compact glass pill with the label
+ *         (plain text, or a button to a close-up when "closeups" is on).
  *  view → glass button card (thumbnail of the target scene + label + arrow),
  *         e.g. "View from bed"; tapping it moves to that scene.
  *  nav  → frosted ellipse "on the floor" with a white chevron, label below.
@@ -94,10 +95,22 @@ export class Hotspots {
   }
 
   buildInfo(h) {
-    const root = el('div', 'hs hs--info is-entering');
+    // "features": { "closeups": false } makes labels plain text naming the object: not
+    // buttons, so taps and drags on them go to the photo
+    const plain = !this.tour.features.closeups;
+    const root = el('div', `hs hs--info${plain ? ' hs--plain' : ''} is-entering`);
     const line = svg('svg', { class: 'hs__line', 'aria-hidden': 'true' });
     const path = svg('path');
     line.append(path);
+
+    if (plain) {
+      const card = el('span', 'hs__card glass');
+      card.append(el('span', 'hs__label', h.label));
+      const dot = el('span', 'hs__dot');
+      dot.setAttribute('aria-hidden', 'true');
+      root.append(line, card, dot);
+      return { kind: 'info', h, el: root, card, dot, path, line, size: null };
+    }
 
     const name = h.title || h.label;
     const card = el('button', 'hs__card glass');
@@ -238,7 +251,10 @@ export class Hotspots {
 
     // ---- nav markers ----
     const navs = this.items.filter((it) => it.kind === 'nav');
-    const reach = Math.max(H * 0.25, 140); // how far a marker may move from its spot
+    // how far a marker may move from its spot. A spot below the frame counts from the frame's
+    // bottom edge: wide frames crop the floor, and those arrows then sit along the bottom
+    // (and a spot behind a bottom panel, such as the Book bar, from the top of that panel)
+    const reach = Math.max(H * 0.25, 140);
     // place the arrows in the given order; later ones make room for earlier ones
     const placeNavs = (order) => {
       const rects = [], res = new Map();
@@ -253,13 +269,15 @@ export class Hotspots {
         let y = p.y;
         let x = p.x;
         let clashOut = false;
+        let edge = Math.min(p.y, H); // where the arrow's reach is counted from
         if (!this.editing) {
           // slide a marker whose spot is on screen fully into view; a side arrow ("<" or ">")
           // whose spot is off screen in the direction it points sticks to that edge instead,
-          // so narrow phones still show "this way"
+          // so narrow phones still show "this way". On phones every arrow sticks to the edge
+          // its spot is beyond, so each way out of the room stays one tap away.
           const dir = arrowDir(it.h.rotate);
           const side = dir === 90 ? 1 : dir === -90 ? -1 : 0;
-          if ((p.x >= 0 && p.x <= W) || (side > 0 && p.x > W) || (side < 0 && p.x < 0)) {
+          if ((p.x >= 0 && p.x <= W) || compact || (side > 0 && p.x > W) || (side < 0 && p.x < 0)) {
             x = Math.min(Math.max(p.x, bounds.l + lw / 2), bounds.r - lw / 2);
           }
         }
@@ -278,13 +296,13 @@ export class Hotspots {
                 !obstacles.some((o) => overlap(rectAt(y, xx), o) > 0))
               .sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0];
             if (aside !== undefined) x = aside;
-            else y = hit.t - nh / 2 - extra - 6;
+            else { y = hit.t - nh / 2 - extra - 6; edge = Math.min(edge, hit.t); }
           }
           // don't cover an arrow placed before: step a little sideways, or below or above it;
           // with no room, hide it instead
           const clash = rects.find((n) => overlap(rectAt(y), n) > nw * nh * 0.1);
           if (clash) {
-            const free = ([xx, yy]) => yy - nh / 2 >= 6 && yy + nh / 2 + extra <= H - 6 && Math.abs(yy - p.y) <= reach &&
+            const free = ([xx, yy]) => yy - nh / 2 >= 6 && yy + nh / 2 + extra <= H - 6 && Math.abs(yy - edge) <= reach &&
               xx - lw / 2 >= bounds.l && xx + lw / 2 <= bounds.r && Math.abs(xx - x) <= lw * 0.6 &&
               !rects.some((n) => overlap(rectAt(yy, xx), n) > 0) &&
               !obstacles.some((o) => overlap(rectAt(yy, xx), o) > 0);
@@ -294,7 +312,7 @@ export class Hotspots {
             else clashOut = true;
           }
         }
-        const out = clashOut || x < -nw / 4 || x > W + nw / 4 || y < nh / 2 || Math.abs(y - p.y) > reach ||
+        const out = clashOut || x < -nw / 4 || x > W + nw / 4 || y < nh / 2 || Math.abs(y - edge) > reach ||
           (!this.editing && obstacles.some((o) => !o.bottom && overlap(rectAt(y), o) > nw * nh * 0.25));
         res.set(it, { x, y, k, out });
         if (out) hidden++;

@@ -19,6 +19,9 @@ export class Viewer {
     this.onChange = opts.onChange || (() => {});
     this.onTap = opts.onTap || (() => {});
     this.onInteract = opts.onInteract || (() => {});
+    // true while the guest drags, pinches, wheel-zooms or flings the photo; false a moment after
+    this.onLook = opts.onLook || (() => {});
+    this.lookT = 0;
     this.interceptor = null; // edit mode can claim pointer gestures
     this.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -282,7 +285,7 @@ export class Viewer {
         g.moved = true;
         this.stage.classList.add('is-dragging');
       }
-      if (g.moved) this.panBy(p.x - g.last.x, p.y - g.last.y);
+      if (g.moved) { this.panBy(p.x - g.last.x, p.y - g.last.y); this.looking(); }
       g.last = p;
       g.samples.push({ ...p, t: e.timeStamp });
       if (g.samples.length > 6) g.samples.shift();
@@ -295,6 +298,7 @@ export class Viewer {
       this.ty = m.y - (g.img.y / 100) * this.ih * s;
       this.clampPan();
       this.apply();
+      this.looking();
     }
   }
 
@@ -331,6 +335,7 @@ export class Viewer {
       const d = Math.min(32, now - last);
       last = now;
       this.panBy(vx * d, vy * d);
+      this.looking();
       const k = Math.pow(0.93, d / 16);
       vx *= k; vy *= k;
       this.inertiaRaf = Math.hypot(vx, vy) > 0.02 ? requestAnimationFrame(step) : 0;
@@ -338,10 +343,18 @@ export class Viewer {
     this.inertiaRaf = requestAnimationFrame(step);
   }
 
+  /** The guest is looking around: report it now, and report the end 0.6 s after the last move. */
+  looking() {
+    if (!this.lookT) this.onLook(true);
+    clearTimeout(this.lookT);
+    this.lookT = setTimeout(() => { this.lookT = 0; this.onLook(false); }, 600);
+  }
+
   wheel(e) {
     e.preventDefault();
     if (!this.current) return;
     this.onInteract();
+    this.looking();
     const p = this.local(e);
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? this.H : 1;
     const dy = e.deltaY * unit;

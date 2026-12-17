@@ -1,6 +1,6 @@
 # Rawat Ji Homestay – Virtual Walkthrough
 
-A photo-based virtual tour of Rawat Ji Homestay, a family-run homestay in Uttarakhand. Guests walk from the gate through the courtyard, the entrance hallway, the stair hall, the two parts of the upstairs hall, the kitchen, the rooms and bathrooms (including the premium Hill View Room), the rooftop and the machan. They can tap objects for close-ups, then book on WhatsApp or by phone (6377746637).
+A photo-based virtual tour of Rawat Ji Homestay, a family-run homestay in Uttarakhand. Guests walk from the gate through the courtyard, the entrance hallway, the stair hall, the two parts of the upstairs hall, the kitchen, the rooms and bathrooms (including the premium Hill View Room), the rooftop and the machan. Small labels name the main objects, and guests can book on WhatsApp or by phone (6377746637).
 
 Live site, once GitHub Pages is switched on (see [Publishing](#publishing-on-github-pages)): https://nihoyecoder.github.io/Rawatji-Hometay/
 
@@ -36,7 +36,7 @@ Everything the tour shows comes from this one file: texts, hotspots, floor plans
 
 - `property`: name, phone, WhatsApp number and the pre-filled WhatsApp message. In the message, `{scene}` becomes the scene the guest is looking at.
 - `start`: the scene the tour opens on.
-- `features`: switches. The floor-plan mini-map is off for now: set `features.minimap` to `true` to bring the floor plan back.
+- `features`: switches. The floor-plan mini-map is off for now: set `features.minimap` to `true` to bring the floor plan back. Object labels are plain text for now: set `features.closeups` to `true` to make each label open its close-up again.
 - `groups`: the sections of the scene menu, in order: Outside, Inside, Rooms and Terrace. Each scene names its section in `group`. Bathrooms and second views (scenes with a `parent`) sit in their room's section on their own. Without `groups`, the menu is split by floor.
 - `floors`: one entry per floor. `plan` holds the mini-map drawing as SVG paths in a 240 × 150 box.
 - `scenes`: listed in tour order. The ← / → keys follow this order, and so does the scene menu within each section.
@@ -64,9 +64,9 @@ Hotspot positions are percentages of the photo: `x` from the left edge, `y` from
 { "type": "nav", "x": 44, "y": 78, "target": "kitchen", "label": "Kitchen", "rotate": 0, "scale": 1 }
 ```
 
-`rotate` is the direction along the floor: 0 = straight ahead (^), 90 = right (>), -90 = left (<), 180 = back (v). The chevron is drawn flat on the floor, and values in between snap to the nearest of these four (for example -25 shows as ahead). Use a smaller `scale` (for example 0.6) for spots further away. On narrow screens an arrow slides in so it isn't cut off, and a side arrow (`rotate` 90 or -90) whose spot is off screen sticks to that edge of the screen.
+`rotate` is the direction along the floor: 0 = straight ahead (^), 90 = right (>), -90 = left (<), 180 = back (v). The chevron is drawn flat on the floor, and values in between snap to the nearest of these four (for example -25 shows as ahead). Use a smaller `scale` (for example 0.6) for spots further away. On narrow screens an arrow slides in so it isn't cut off. On phones every arrow whose spot is off screen sticks to that side of the screen; on larger screens only side arrows (`rotate` 90 or -90) do. An arrow whose spot is below the frame (wide windows crop the floor) sits along the bottom edge.
 
-**Object hotspot** (a dot, a short line and a small text pill; opens a close-up):
+**Object hotspot** (a dot, a short line and a small text pill naming the object; with `features.closeups` on, tapping it opens a close-up):
 
 ```json
 {
@@ -77,7 +77,7 @@ Hotspot positions are percentages of the photo: `x` from the left edge, `y` from
 }
 ```
 
-- `label` is the pill's text: keep it to one or two words. `title` (optional) is the longer name shown as the close-up's heading.
+- `label` is the pill's text: keep it to one or two words. `title`, `text` and `closeup` are only used by the close-up (`features.closeups`): `title` (optional) is its heading and `text` its description.
 - `closeup.crop` is the part of the photo to show, in % (`x`, `y`, `w`, `h`). To show a separate close-up photo instead, use `"closeup": { "image": "bed-closeup" }`.
 - `cardSide` (`"left"` or `"right"`), `cardDy` (vertical offset of the pill, negative = above the dot, default -56) and `cardDx` (gap from the dot, default 28) set where the pill sits. The tour moves a pill by itself if it would cover a panel or another pill.
 
@@ -132,7 +132,7 @@ Add `?edit=1` to the address, for example http://localhost:5173/?edit=1#scene=ha
 
 ## Using the tour
 
-Drag to look around. Zoom with the slider or the mouse wheel; on phones, pinch or double-tap. Tap a floor arrow or a view card to move, and an object pill to see a close-up. The menu at the top right jumps to any scene, on phones the **˅** button shows the room description, and **Hide UI** (the eye on phones) leaves just the photo.
+Drag to look around. Zoom with the slider or the mouse wheel; on phones, pinch or double-tap. Tap a floor arrow or a view card to move. While the photo moves, labels and view cards step aside so the room shows clearly. The menu at the top right jumps to any scene, on phones the **˅** button shows the room description, and **Hide UI** (the eye on phones) leaves just the photo.
 
 Keyboard: ← / → previous or next scene, ↑ / ↓ or + / − zoom, 0 resets the zoom, H hides or shows the UI, Esc closes things.
 
