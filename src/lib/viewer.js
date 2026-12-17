@@ -138,7 +138,30 @@ export class Viewer {
   stopMotion() {
     cancelAnimationFrame(this.inertiaRaf);
     cancelAnimationFrame(this.zoomRaf);
-    this.inertiaRaf = this.zoomRaf = 0;
+    cancelAnimationFrame(this.glideRaf);
+    this.inertiaRaf = this.zoomRaf = this.glideRaf = 0;
+  }
+
+  /**
+   * Intro glide: slowly scroll the photo from its top edge down to its bottom
+   * edge at an even, medium pace. Any touch, drag or zoom stops it.
+   */
+  glideDown(speed = 55) {
+    cancelAnimationFrame(this.glideRaf);
+    const dh = this.ih * this.scale;
+    const from = this.ty, to = this.H - dh;
+    const dist = from - to;
+    if (dist < 4 || this.reducedMotion) return;
+    const duration = Math.min(9000, Math.max(3500, (dist / speed) * 1000));
+    const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+    const t0 = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / duration);
+      this.ty = from - dist * ease(t);
+      this.apply();
+      this.glideRaf = t < 1 ? requestAnimationFrame(step) : 0;
+    };
+    this.glideRaf = requestAnimationFrame(step);
   }
 
   /* ---------- scenes ---------- */
@@ -147,7 +170,7 @@ export class Viewer {
    * `origin` while cross-fading, 'back' zooms out, 'none' just fades.
    * Resolves true once the new photo is fully visible.
    */
-  async show(scene, { direction = 'forward', origin = null, instant = false } = {}) {
+  async show(scene, { direction = 'forward', origin = null, instant = false, fromTop = false } = {}) {
     const token = ++this.token;
     this.stopMotion();
 
@@ -174,6 +197,7 @@ export class Viewer {
     this.z = 1;
     this.current = { el, inner, img, scene };
     this.centerOn(scene.focus.x, scene.focus.y);
+    if (fromTop && !this.reducedMotion) { this.ty = 0; this.clampPan(); }
     inner.style.transform = `translate3d(${this.tx}px, ${this.ty}px, 0) scale(${this.scale})`;
     el.style.opacity = '0';
     this.stage.append(el);

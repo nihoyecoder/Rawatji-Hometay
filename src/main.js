@@ -186,11 +186,14 @@ async function go(id, { origin = null, direction, push = true, instant = false }
   modal.close();
   hotspots.hideAll();
 
-  const done = await viewer.show(scene, { direction, origin, instant });
+  // the very first screen (Outside) opens at the top of the photo and glides down to the bottom
+  const intro = !prevScene && scene.id === tour.start;
+  const done = await viewer.show(scene, { direction, origin, instant, fromTop: intro });
   if (token !== navToken) return;
   hotspots.render(scene);
   hotspots.enter();
   if (!done) return;
+  if (intro) viewer.glideDown();
   preloadNeighbours(scene);
   maybeHint();
 }
