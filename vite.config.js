@@ -35,7 +35,8 @@ function tourPhotos() {
 
 // `vite preview` serves the build, so it needs the build's base path too.
 export default defineConfig(({ command, isPreview }) => ({
-  base: process.env.BASE_PATH || (command === 'build' || isPreview ? `/${repo}/` : '/'),
+  // Vercel serves from the domain root (it sets VERCEL=1 while building).
+  base: process.env.BASE_PATH || (process.env.VERCEL ? "/" : null) || (command === 'build' || isPreview ? `/${repo}/` : '/'),
   plugins: [tourPhotos()],
   server: { host: true },
   preview: { host: true },
