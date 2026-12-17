@@ -89,7 +89,7 @@ Hotspot positions are percentages of the photo: `x` from the left edge, `y` from
 
 It shows a small picture of the `target` scene with the label and an arrow, centred on `x`/`y`. On phones, view cards are shown before object pills: up to three view cards, then object pills while fewer than two cards are showing. The Hill View Room uses three (View from bed, Window view and Corner view).
 
-Add `"dock": "right"` for a room shortcut: a larger card with the picture on top and the name below, kept at the right edge of the screen on every device. Several docked cards stack in a column (side by side on short landscape phones), placed around the average of their `y` values; `x` is not used. `text` adds an optional short second line. The Parking scene uses this:
+Add `"dock": "right"` for a room shortcut: a larger card with the picture on top and the name below, kept at the right edge of the screen on every device. Several docked cards stack in a column, placed around the average of their `y` values and moved up or down to keep clear of arrows; `x` is not used. On short windows the pictures get shorter so the column still fits; when even that is too tall (landscape phones) the cards sit side by side. `text` adds an optional short second line. The Parking scene uses this for the Basic, Double and Hill View rooms:
 
 ```json
 { "type": "view", "x": 90, "y": 46, "target": "basic-room", "label": "Basic Room", "text": "Two single beds", "dock": "right" }

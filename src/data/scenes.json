@@ -87,6 +87,7 @@
         { "type": "nav", "x": 30, "y": 84, "target": "outside", "label": "Back to the gate", "rotate": 200 },
         { "type": "view", "x": 90, "y": 46, "target": "basic-room", "label": "Basic Room", "text": "Two single beds", "dock": "right" },
         { "type": "view", "x": 90, "y": 58, "target": "double-room", "label": "Double Room", "text": "King-size bed · AC", "dock": "right" },
+        { "type": "view", "x": 90, "y": 70, "target": "hillview-room", "label": "Hill View Room", "text": "Premium · hill views", "dock": "right" },
         {
           "type": "info", "x": 49, "y": 51, "label": "Carport", "title": "Covered carport",
           "text": "Covered parking inside the gated courtyard, right by the main door.",

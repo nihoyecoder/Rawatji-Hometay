@@ -165,7 +165,14 @@ export class Hotspots {
       if (root.dataset.dragged) return;
       this.onNav(h, this.posOf(h));
     });
-    return { kind: 'view', h, el: root, btn, size: null };
+    return { kind: 'view', h, el: root, btn, thumb, squeeze: 1, size: null };
+  }
+
+  /** A docked card's picture at `sq` × its full height (1 = full), so a column fits a short window. */
+  squeezeThumb(it, sq) {
+    if (it.squeeze === sq) return;
+    it.squeeze = sq;
+    it.thumb.style.height = sq < 1 ? `${(it.size.th * sq).toFixed(1)}px` : '';
   }
 
   buildNav(h) {
@@ -211,7 +218,9 @@ export class Hotspots {
         continue;
       }
       const box = it.kind === 'view' ? it.btn : it.card;
-      it.size = { w: box.offsetWidth, h: box.offsetHeight };
+      // a docked card is measured with its picture at full height ("th"), however the layout squeezed it
+      if (it.kind === 'view' && it.squeeze !== 1) { it.squeeze = 1; it.thumb.style.height = ''; }
+      it.size = { w: box.offsetWidth, h: box.offsetHeight, th: it.kind === 'view' ? it.thumb.offsetHeight : 0 };
     }
     this.sizesDirty = false;
   }
@@ -326,9 +335,12 @@ export class Hotspots {
     let shown = 0, views = 0;
 
     // ---- docked room cards ("dock": "right"): a column at the right edge of the screen,
-    // or a row when a column doesn't fit (landscape phones). They are shortcuts, not
-    // object labels, so they don't use up the phone card limit.
-    const docked = this.editing ? [] : this.items.filter((it) => it.kind === 'view' && it.h.dock === 'right');
+    // with shorter pictures on short windows, or a row when even that doesn't fit
+    // (landscape phones). They are shortcuts, not object labels, so they don't use up
+    // the phone card limit. In edit mode they sit on their own spots like other cards.
+    const dockable = this.items.filter((it) => it.kind === 'view' && it.h.dock === 'right');
+    const docked = this.editing ? [] : dockable;
+    if (this.editing) for (const it of dockable) this.squeezeThumb(it, 1);
     if (docked.length) {
       const gap = compact ? 10 : 14 * u;
       // free height at the right edge for the horizontal span l..r: below the top panels, above the bottom ones
@@ -347,19 +359,28 @@ export class Hotspots {
       const colH = sizes.reduce((a, z) => a + z.h, 0) + gap * (docked.length - 1);
       const rowW = sizes.reduce((a, z) => a + z.w, 0) + gap * (docked.length - 1);
       const rowH = Math.max(...sizes.map((z) => z.h));
+      // a column a little too tall for the window keeps its place at the edge with
+      // shorter pictures (down to 60% of their height) before it turns into a row
+      const thumbs = sizes.reduce((a, z) => a + z.th, 0);
+      const colBand = band(bounds.r - colW, bounds.r);
+      const squeeze = thumbs ? Math.min(1, Math.max(0.6, 1 - (colH - (colBand.b - colBand.t)) / thumbs)) : 1;
       const layouts = [
-        { l: bounds.r - colW, w: colW, h: colH, col: true },
-        { l: bounds.r - rowW, w: rowW, h: rowH, col: false },
+        { l: bounds.r - colW, w: colW, h: colH, col: true, sq: 1 },
+        { l: bounds.r - colW, w: colW, h: colH - thumbs * (1 - squeeze), col: true, sq: squeeze },
+        { l: bounds.r - rowW, w: rowW, h: rowH, col: false, sq: 1 },
       ];
       let done = null;
       for (const lay of layouts) {
         if (lay.l < bounds.l) continue;
         const { t, b } = band(lay.l, bounds.r);
         if (b - t < lay.h) continue;
-        // as near the photo spot as the free band allows, nudged off any arrow or dot
+        // as near the photo spot as the free band allows, nudged off any arrow or dot:
+        // the nearest clear spot wins, however far up or down the band it is
         const step = compact ? 24 : 32 * u;
+        const offs = [0];
+        for (let k = 1; k * step < b - t; k++) offs.push(-k * step, k * step);
         let best = null;
-        for (const off of [0, -step, step, -2 * step, 2 * step, -3 * step, 3 * step]) {
+        for (const off of offs) {
           const top = Math.min(Math.max(anchor - lay.h / 2 + off, t), b - lay.h);
           const r = { l: lay.l, r: bounds.r, t: top, b: top + lay.h };
           let cost = 0;
@@ -376,7 +397,8 @@ export class Hotspots {
       for (const it of done && !done.col ? [...docked].reverse() : docked) {
         it.el.classList.toggle('is-out', !done);
         if (!done) continue;
-        const { w, h } = it.size;
+        this.squeezeThumb(it, done.sq);
+        const w = it.size.w, h = it.size.h - it.size.th * (1 - done.sq);
         const r = done.col
           ? { l: bounds.r - w, r: bounds.r, t: cy, b: cy + h }
           : { l: cx - w, r: cx, t: done.top + (done.h - h) / 2, b: done.top + (done.h + h) / 2 };

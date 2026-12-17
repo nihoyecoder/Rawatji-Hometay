@@ -1145,7 +1145,8 @@ svg { display: block; }
   .view { height: 50px; gap: 9px; padding: 5px 12px 5px 5px; border-radius: 12px; font-size: 14px; }
   .view__thumb { width: 54px; border-radius: 8px; }
   .view__go { width: 14px; height: 14px; }
-  .view.view--item { width: 136px; height: auto; padding: 5px; border-radius: 14px; }
+  /* wide enough for "Hill View Room" on one line, so the room cards keep one height */
+  .view.view--item { width: 148px; height: auto; padding: 5px; border-radius: 14px; }
   .view--item .view__thumb { width: 100%; border-radius: 10px; }
   .view__body { padding: 7px 5px 3px; gap: 2px; }
   .view--item .view__label { font-size: 14px; }
