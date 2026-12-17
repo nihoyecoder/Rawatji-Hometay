@@ -144,15 +144,15 @@ export class Viewer {
 
   /**
    * Intro glide: slowly scroll the photo from its top edge down to its bottom
-   * edge at an even, medium pace. Any touch, drag or zoom stops it.
+   * edge at a quick, even pace. Any touch, drag or zoom stops it.
    */
-  glideDown(speed = 55) {
+  glideDown(speed = 170) {
     cancelAnimationFrame(this.glideRaf);
     const dh = this.ih * this.scale;
     const from = this.ty, to = this.H - dh;
     const dist = from - to;
     if (dist < 4 || this.reducedMotion) return;
-    const duration = Math.min(9000, Math.max(3500, (dist / speed) * 1000));
+    const duration = Math.min(3500, Math.max(1800, (dist / speed) * 1000));
     const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
     const t0 = performance.now();
     const step = (now) => {
